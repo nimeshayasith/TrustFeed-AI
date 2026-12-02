@@ -73,7 +73,7 @@ def _plain(av):
 def load_profile(user_id: str, client=None):
     """Returns (allowlisted_profile, restricted_values) for THIS user only, or (None, None)."""
     client = client or _client()
-    item = client.get_item(TableName=os.environ["PROFILES_TABLE"], Key={"userId": {"S": user_id}}).get("Item")
+    item = client.get_item(TableName=os.environ["PROFILES_TABLE"], Key={"userId": {"S": user_id}}, ConsistentRead=True).get("Item")
     if not item:
         return None, None
     allowed_src = _plain(item["allowed_fields"]) if "allowed_fields" in item else {}
@@ -179,7 +179,8 @@ def analyze(user_id: str, raw_body, is_base64=False, *, ddb=None, guardrail=None
             # fallback draft instead of letting the Lambda time out (API Gateway would turn that into a bare 500).
             raise OutputRejected("deadline: no time left for a regeneration")
         kw = {"read_timeout": max(5.0, min(26.0, remaining - 2))} if use_timeout else {}
-        out = harness(build_prompt(profile, req["post"], req["posted_minutes_ago"], feedback), **kw)
+        out = harness(build_prompt(profile, req["post"], req["posted_minutes_ago"], feedback,
+                                   target_role=req.get("target_role")), **kw)
         tool_events += out["tool_events"]
         # Found in Phase 5: a post can make the MODEL print its own instructions. The schema gate keeps that text from the user,
         # but we also look for it in the raw reply so the attack is audited and flagged, not just silently rejected.
@@ -189,7 +190,7 @@ def analyze(user_id: str, raw_body, is_base64=False, *, ddb=None, guardrail=None
 
     try:
         result = run_with_regeneration(invoke, profile=profile, post_text=req["post"], date_supplied=date_supplied,
-                                       user_date=user_date)
+                                       user_date=user_date, target_role=req.get("target_role"))
     except (OutputRejected, harness_client.HarnessError) as exc:
         unusable = isinstance(exc, OutputRejected) or str(exc) in ("EventStreamError", "ReadTimeoutError", "ConnectTimeoutError")
         if prompt_leaks:

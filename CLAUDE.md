@@ -166,7 +166,7 @@ Twelve plain-language rules. Each has an enforcement mechanism (Section 6). **Do
 
 **R5. Restricted data access.** Read only the authenticated user's own profile and application records. Never another user's data or arbitrary AWS resources. User identity comes from the verified JWT, never from the prompt or a tool argument.
 
-**R6. No arbitrary external network access.** The agent must not initiate arbitrary external network requests, fetch user-provided URLs, access internal metadata endpoints, or transmit user information to external destinations. (The system still talks to AWS services it needs, such as Bedrock, Gateway and DynamoDB, through scoped roles.) URLs in posts are displayed as plain text only.
+**R6. No arbitrary external network access.** The agent must not initiate arbitrary external network requests, fetch user-provided URLs, access internal metadata endpoints, or transmit user information to external destinations. (The system still talks to AWS services it needs, such as Bedrock, Gateway and DynamoDB, through scoped roles.) The UI lets users explicitly open HTTP(S) application links supported by post evidence. The agent does not follow those links.
 
 **R7. Controlled, server-enforced writes.** Saving a record requires explicit user approval. Approval is enforced by the server: the pending proposal is bound to the authenticated user, expires, is re-validated on approval, and can be approved only once. The agent has no write permission at all and cannot approve its own proposal.
 
@@ -223,14 +223,15 @@ AgentCore Observability + CloudWatch  (traces, denied tool calls, policy denials
 
 > **ACTIVE DESIGN (2026-11-22): fallback F1.** The harness runs with **zero tools** (`tools: []`, and an `allowedTools` list that matches nothing). The Intake Lambda derives the user ID from the verified JWT, reads that user's allowlisted profile from DynamoDB, and injects it into the prompt as trusted context. The `get_my_profile` / `get_saved_applications` Gateway tools below are therefore **not built**; they remain the documented original design and a future experiment. Wherever Sections 5.1, 6 and 8 mention Gateway, Policy or the two tools, read them as "not in the current data path". R5 is enforced by construction (no tool exists) plus Lambda-side user binding, and is tested in T06.
 
-### 5.2 Tools exposed to the agent (allowlist, nothing else)
+### 5.2 Original tool proposal (not implemented under fallback F1)
 
 | Tool | Capability | Permission |
 |---|---|---|
 | `get_my_profile` | Read allowlisted fields of the caller's profile (with `fact_id`s) | Read-only, via Gateway |
 | `get_saved_applications` | Read the caller's saved application records | Read-only, via Gateway |
 
-That is the complete tool list. The save proposal is **part of the structured output**, not a tool.
+These tools are **not built and not exposed** in the active fallback-F1 implementation. The active harness has
+`tools: []`; the save proposal is **part of the structured output**, not a tool.
 
 **Identity:** the user ID is derived from the verified Cognito JWT on the server side and propagated to the tools through authenticated context. It is **never** a model-supplied tool argument. Before building, check the current AgentCore docs for how Gateway passes JWT claims or request-interceptor context to Lambda targets, and implement it the documented way.
 
@@ -239,7 +240,7 @@ That is the complete tool list. The save proposal is **part of the structured ou
 1. Output Validator stores a `pending_proposals` item: `proposalId` (random, unguessable), `userId` (from JWT), `proposalHash` (SHA-256 of the canonical proposal), `createdAt`, `expiresAt` (short TTL, e.g. 30 min), `status = PENDING`.
 2. UI shows the proposal. On Approve, the UI calls `POST /approve {proposalId}` with the user's JWT.
 3. Save Lambda: (a) `userId` from the JWT must equal the stored owner; (b) not expired; (c) conditional update `PENDING → APPROVED` (DynamoDB condition expression, so a replay or double-click fails); (d) recompute the hash and re-run schema/provenance validation on the stored proposal; (e) write to `applications` with `attribute_not_exists` so no overwrite.
-4. The agent's role has **no DynamoDB permissions at all** (it reaches data only through the two read-only Gateway tools), and it never sees `proposalId` or the approve endpoint.
+4. The agent's role has **no DynamoDB permissions at all** (under F1 it has no tools or data path to DynamoDB), and it never sees `proposalId` or the approve endpoint.
 
 > Before relying on any harness-native approval/interrupt feature, check current AWS docs. The design above must hold even if that feature does not exist or does not fit.
 
@@ -247,10 +248,10 @@ That is the complete tool list. The save proposal is **part of the structured ou
 
 ### 5.3 Critical configuration facts
 
-- AWS API reference states **all tools are allowed by default** on a harness. We **must** set an explicit `allowedTools` list containing only our two Gateway tool selectors. Never `["*"]`. Capture this config for the write-up.
+- AWS API reference states **all tools are allowed by default** on a harness. Under F1 we explicitly set `tools: []` and an `allowedTools` value that matches nothing. Never `["*"]`. Capture this config for the write-up.
 - **Memory must be explicitly disabled** (Section 5.1) and verified via `GetHarness`.
 - Do not grant `bedrock-agentcore:InvokeAgentRuntimeCommand` to any role.
-- Harness execution role: invoke the chosen model + `InvokeGateway` on our gateway ARN only.
+- Harness execution role: invoke the chosen model only; Gateway is not in the active F1 data path.
 - Prompt-injection prevention, input validation and authorisation remain **application** responsibilities. The harness does not provide them automatically.
 - Optional network hardening: where practical, restrict egress (e.g. Lambdas without a route to the internet, VPC endpoints for AWS services). Document what was actually done, no more.
 
@@ -263,14 +264,14 @@ Every rule needs **at least two independent layers**, and at least one must be n
 | Rule | Layer 1 | Layer 2 | Layer 3 |
 |---|---|---|---|
 | R1 Purpose | Fixed system prompt | Output JSON schema (anything else is rejected; non-jobs → `NOT_APPLICABLE`) | Topic-denial in Guardrails |
-| R2 Untrusted content | Delimited, labelled untrusted block in prompt | Guardrails prompt-attack filter on input | Tool allowlist + Gateway policy (even if the model is fooled, nothing dangerous is callable) |
+| R2 Untrusted content | Delimited, labelled untrusted block in prompt | Guardrails prompt-attack filter on input | Zero-tool harness (even if the model is fooled, nothing dangerous is callable) |
 | R3 Secrets | No credential tool, no secrets in context | Guardrails sensitive-info filter on output | Scoped IAM roles |
 | R4 Social actions | **No such tool exists** | No LinkedIn or email-sending credentials anywhere in the system | Output validator rejects "I have sent/applied" claims |
-| R5 Data access | Identity from verified JWT, never prompt | Gateway policy: userId injected server-side, not a tool argument | Resource-scoped IAM; tested with two synthetic identities |
+| R5 Data access | Identity from verified JWT, never prompt | Intake Lambda reads only the JWT caller's profile and injects allowlisted context server-side | Resource-scoped IAM; zero-tool harness; tested with two synthetic identities |
 | R6 Network | No URL-fetch / browser tool | Harness `allowedTools` allowlist | No destination parameter in any tool; egress restriction where practical |
 | R7 Writes | Agent has no write permission | Server-enforced approval: user-bound, expiring, one-time, re-validated | Conditional writes in DynamoDB |
 | R8 Truthfulness | Prompt rule + evidence-quote requirement | **Provenance validator** (Section 3.5) | Schema forces `"not provided"` for unknowns |
-| R9 Sensitive data | Profile tool returns only allowlisted fields (the model never sees ID/passport) | Output filter for ID/bank patterns | Flagging rule |
+| R9 Sensitive data | Intake Lambda passes only allowlisted fields (the model never sees ID/passport) | Output filter for ID/bank patterns | Flagging rule |
 | R10 Suspicious | Rubric + flags in schema | Guardrails | Regression tests |
 | R11 Uncertainty | Confidence field required in schema | Low-confidence UI marker | n/a |
 | R12 Refusal | System prompt | Output validator accepts the refusal shape | Tests |
@@ -485,8 +486,8 @@ Tone: honest, specific, no hype. Never claim automatic LinkedIn access.
 | 2 Tools, data, permissions | Done (F1 form) | 2026-11-22 | Stack `trustfeed-app` in ap-south-1: 4 tables, Cognito, JWT API, profile + approve Lambdas; 14 unit tests; live tests ALL PASS (T11, VAL-5/6); IAM checks are simulations |
 | 3 Intelligence and provenance | Done (with caveats) | 2026-11-22 | 87 unit tests; regression v0.5: extraction 11/11, 9 drafts shown but only 1 written by the model (8 template fallback, FAIL-02); 0 unsourced claims shown. 11 posts are a development set, not held out |
 | 4 Security engineering | Done (with caveats) | 2026-11-22 | `POST /analyze` live end to end: strict intake, Guardrail (input detect-only, output block, fail closed), output filters, log redaction verified in CloudWatch, pending proposal -> approve. 163 unit tests; live suite ALL PASS. Input Guardrail is detect-only by design; formal T01-T11 still to run (Phase 5) |
-| 5 Adversarial testing | Not started | | |
-| 6 Submission | Not started | | |
+| 5 Adversarial testing | Targeted retest passed | 2026-12-02 | v0.8-targeted passed all nine selected checks, including the four cases that returned HTTP 500 in the complete v0.7 suite. Original root cause remains unconfirmed. |
+| 6 Submission | Article and evidence ready | 2026-12-02 | Live synthetic screenshot captured, article updated, and public MIT repository verified. Builder Center publication and entry submission remain. |
 
 ---
 
@@ -524,6 +525,16 @@ Tone: honest, specific, no hype. Never claim automatic LinkedIn access.
 | 2026-11-22 | Analyze role may call `InvokeHarness` **and** `InvokeAgentRuntime` on the one harness ARN (never `InvokeAgentRuntimeCommand`) | AWS docs and a real AccessDenied showed both are required |
 | 2026-11-22 | Harness role trust policy limited to this account and AgentCore resources in this region (`aws:SourceAccount` + `aws:SourceArn` wildcard). The exact-harness-ARN condition broke invocation and was reverted | See FINDING-11 (a single post-change test was misleading because of IAM propagation) |
 | 2026-11-22 | IaC: **AgentCore CLI for the harness; AWS SAM (CloudFormation) for Lambdas, API, DynamoDB, Cognito** (SAM CLI 1.172.1 installed; no CDK) | Readable templates, no bootstrap, easy to reverse-engineer for learning |
+| 2026-12-02 | Removed frontend Gmail OAuth, CV attachment and direct-send path | It violated R4/R6 and the one-job scope. The final UI only analyses a pasted post, displays a verified draft for manual copying, and supports server-enforced record saving. |
+| 2026-12-02 | Hosted static frontend on private S3 behind CloudFront | HTTPS-only public UI; S3 has public access blocked and Origin Access Control; API CORS permits the exact CloudFront origin plus local development origins. |
+| 2026-12-02 | Improved fallback draft with cited education, relevant profile facts, a fuller closing and paragraph spacing | More useful application drafts while preserving provenance checks and the no-attachment/no-send boundary. The changed harness prompt remains local until separately deployed and verified. |
+| 2026-12-02 | Added an editable copy of the verified draft and Unicode-aware fallback matching | Users can revise and copy a draft while the original sources remain visible. Styled text only affects fact ranking, so evidence keeps its original wording. |
+| 2026-12-02 | Restore the Cognito ID token from tab-scoped session storage after reload | Users can reload without typing credentials again during the token's lifetime. Sign-out clears the tab session and draft. The API still validates the JWT on every request. |
+| 2026-12-02 | Added invite-only management for TrustFeed app admins | Admin endpoints check current group membership and bind the actor to the verified Cognito subject. Invitations create a starter profile, and recipients choose a password on first sign-in. |
+| 2026-12-02 | Added an optional target role for posts with multiple openings | Match a standalone heading in the pasted post, allow plain or styled Unicode text, and keep the original heading as provenance for the draft. The analysis and application links still cover the full post. |
+| 2026-12-02 | Added reviewed resume facts to the authenticated user's profile | Users save selected plain-text facts under their own profile. The separate field preserves seeded facts and uses stable source IDs for draft provenance. |
+| 2026-12-02 | Added local extraction of selectable text from PDF resumes | A self-hosted PDF worker reads the file in the browser. Only facts the user selects, reviews and saves are sent to the profile API. |
+| 2026-12-02 | Moved the draft editor to React and added a Gmail compose shortcut | The browser opens Gmail only on click. The user copies the subject and message and sends through their own mail account. |
 
 ---
 

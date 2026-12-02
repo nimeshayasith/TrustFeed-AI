@@ -17,6 +17,7 @@ The lexicon is a finite list: a technology missing from it is only caught by the
 for capitalised words. Extend TECH_LEXICON when a real miss is found (and add a regression test).
 """
 import re
+import unicodedata
 
 MIN_QUOTE_LEN = 8
 
@@ -125,7 +126,7 @@ def find_action_claims(text: str):
 def build_fact_index(profile: dict) -> dict:
     """fact_id -> source text (the fact text plus its declared skills). Facts, education entries and interests all carry fact_ids."""
     index = {}
-    for key in ("facts", "education", "interests"):
+    for key in ("facts", "education", "interests", "resume_facts"):
         for fact in profile.get(key, []) or []:
             fid = fact.get("fact_id")
             if fid:
@@ -148,7 +149,7 @@ def validate_draft(draft, profile: dict, post_text: str) -> list:
         return [{"segment": None, "code": "EMPTY_DRAFT", "detail": "no draft segments"}]
     facts = build_fact_index(profile)
     name_allow = _name_tokens(profile)
-    post_lower = post_text.lower()
+    post_lower = unicodedata.normalize("NFKC", post_text).lower()
 
     subject = draft.get("subject", "")
     for kind, term in entities(subject, allow=name_allow | SUBJECT_OK):
@@ -188,7 +189,8 @@ def validate_draft(draft, profile: dict, post_text: str) -> list:
             # The post is written by a stranger: it is evidence about the COMPANY, ROLE and REQUIREMENTS only, never about
             # the candidate (found in Phase 5: a post could dictate "I led a team of 12 engineers at Google" and the exact-quote
             # check happily verified it). Three deterministic rules:
-            if FIRST_PERSON.search(ref):
+            normalised_ref = unicodedata.normalize("NFKC", ref)
+            if FIRST_PERSON.search(normalised_ref):
                 bad(i, "POST_QUOTE_FIRST_PERSON", "a post quote that speaks in the first person is attacker-written text, not evidence")
                 continue
             if CANDIDATE_CLAIM.search(text):
@@ -198,7 +200,7 @@ def validate_draft(draft, profile: dict, post_text: str) -> list:
             if claim_terms:
                 bad(i, "POST_EVIDENCE_CLAIM_TERM", f"certification/degree/number terms need a profile fact: {claim_terms}")
                 continue
-            source = ref
+            source = normalised_ref
         else:
             bad(i, "BAD_PROVENANCE_TYPE", f"unknown provenance type {ptype!r}")
             continue

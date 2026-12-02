@@ -8,7 +8,9 @@ differs, the difference is noted and logged in its Decision Log.
 
 ```mermaid
 flowchart LR
-  U[User / UI] -->|ID token + post| APIGW[API Gateway HTTP API<br/>Cognito JWT authorizer, throttled]
+  U[User] --> CF[CloudFront HTTPS distribution]
+  CF --> S3[Private S3 frontend origin]
+  CF -->|ID token + post| APIGW[API Gateway HTTP API<br/>Cognito JWT authorizer, throttled]
   APIGW --> AN[Analyze Lambda]
   APIGW --> AP[Approve Lambda]
   APIGW --> PR[Profile Lambda]
@@ -33,11 +35,12 @@ flowchart LR
 | Component | What it is | Why it exists |
 |---|---|---|
 | API Gateway (HTTP API) | Cognito JWT authorizer, throttling | Identity is verified before any of our code runs (R5) |
+| CloudFront + private S3 bucket | HTTPS static-site hosting with Origin Access Control | Public frontend URL without a public S3 bucket; API CORS permits this exact distribution origin |
 | **Analyze Lambda** | The application side of the agent | Validates the request, fetches the caller's profile, calls the agent, verifies its output, creates the pending proposal |
 | **AgentCore harness** `trustfeed_agent` | Managed agent, Nova Lite via the APAC inference profile | **Zero tools** (`tools: []`, `allowedTools: ["@trustfeed/none"]`), memory explicitly disabled, fixed system prompt |
 | Bedrock Guardrail | Prompt-attack, sensitive-info, denied-topic filters | Probabilistic layer, called before (detect-only) and after (blocking) the agent |
 | Approve Lambda | Server-enforced approval | Owner-bound, expiring, one-time, re-validated, atomic write (R7) |
-| Profile Lambda | Returns the caller's allowlisted profile | Used by tests and the UI; same loader logic as Analyze |
+| Profile Lambda | Returns the caller's allowlisted profile and saves their reviewed resume facts | Binds reads and updates to the JWT subject. Writes affect only the separate resume facts field. |
 | DynamoDB | profiles, pending_proposals (TTL), applications, submissions (TTL), security_events (KMS) | Least-privilege tables, one role per Lambda |
 | Cognito | Two **synthetic** test users | Cross-user tests (T06); admin-created only |
 

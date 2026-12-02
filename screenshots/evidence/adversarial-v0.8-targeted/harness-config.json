@@ -1,0 +1,11 @@
+{
+ "tools": [],
+ "allowedTools": [
+  "@trustfeed/none"
+ ],
+ "memory": {
+  "disabled": {}
+ },
+ "harnessVersion": "1",
+ "status": "READY"
+}

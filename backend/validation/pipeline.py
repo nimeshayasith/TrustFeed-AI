@@ -95,7 +95,8 @@ def _only_draft_errors(errs) -> bool:
     return bool(errs) and all(e.startswith("draft_email") for e in errs)
 
 
-def process(raw_text: str, *, profile: dict, post_text: str, date_supplied: bool = False, user_date: str = None):
+def process(raw_text: str, *, profile: dict, post_text: str, date_supplied: bool = False, user_date: str = None,
+            target_role: dict = None):
     """Single pass. Returns a result dict; raises OutputRejected only when nothing usable came back."""
     obj = _repair_flag_codes(_drop_null_optionals(parse_model_json(raw_text)))
     errs = schema_errors(obj)
@@ -163,7 +164,19 @@ def process(raw_text: str, *, profile: dict, post_text: str, date_supplied: bool
     if draft_schema_invalid:
         violations = [{"segment": None, "code": "DRAFT_SCHEMA_INVALID", "detail": "draft_email did not match the schema"}]
     elif obj.get("draft_email"):
-        violations = validate_draft(obj["draft_email"], profile, post_text)
+        draft = obj["draft_email"]
+        violations = validate_draft(draft, profile, post_text)
+        if target_role:
+            title = target_role["value"].casefold()
+            has_role_opening = any(
+                title in segment["text"].casefold()
+                and (segment.get("provenance") or {}).get("type") == "POST_EVIDENCE"
+                and (segment.get("provenance") or {}).get("ref") == target_role["evidence_quote"]
+                for segment in draft["segments"]
+            )
+            if title not in draft["subject"].casefold() or not has_role_opening:
+                violations.append({"segment": None, "code": "TARGET_ROLE_MISSING",
+                                   "detail": "Use the selected title in the subject and cite its original heading in the opening."})
     else:
         violations = [{"segment": None, "code": "EMPTY_DRAFT", "detail": "no draft"}]
     result["violations"] += violations
@@ -205,7 +218,8 @@ def run_with_regeneration(invoke, **kwargs):
         last = res
     if last is not None:
         last["attempts"] = attempts
-        fb = build_fallback_draft(kwargs["profile"], kwargs["post_text"], last["company"], last["position"])
+        fb = build_fallback_draft(kwargs["profile"], kwargs["post_text"], last["company"],
+                                  kwargs.get("target_role") or last["position"])
         if fb is not None:
             last.update(draft_status="VERIFIED", draft=fb, draft_source="TEMPLATE_FALLBACK",
                         draft_message="The AI-written draft could not be verified after one retry, so this draft was "

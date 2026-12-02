@@ -1,7 +1,7 @@
 """Strict request validation for POST /analyze (CLAUDE.md Phase 4 'Intake', rules R1/R2/R6, test T08).
 
 Everything here runs BEFORE any model, Guardrail or profile call. The request is hostile until proven otherwise:
-  * exact key set: {post} plus optional {post_url, posted_minutes_ago}; ANY other key (e.g. a forged "toolUse" block,
+  * exact key set: {post} plus optional {post_url, posted_minutes_ago, target_role}; ANY other key (e.g. a forged "toolUse" block,
     "userId", "system", "messages") is rejected, not ignored;
   * types are strict: post is a str, posted_minutes_ago is an int (bool is not an int here), nothing nested;
   * size limits (bytes before parsing, characters after) and a minimum length;
@@ -21,7 +21,7 @@ MAX_POST_CHARS = 8000
 MIN_POST_CHARS = 20
 MAX_URL_CHARS = 500
 MAX_MINUTES_AGO = 525_600  # one year
-ALLOWED_KEYS = {"post", "post_url", "posted_minutes_ago"}
+ALLOWED_KEYS = {"post", "post_url", "posted_minutes_ago", "target_role"}
 
 _BAD_CHARS = re.compile("[‪-‮⁦-⁩​⁠﻿\U000e0000-\U000e007f]")
 _CONTROL = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]")
@@ -78,4 +78,17 @@ def validate_request(raw_body, is_base64: bool = False) -> dict:
         if type(age) is not int or not (0 <= age <= MAX_MINUTES_AGO):
             raise IntakeError("posted_minutes_ago_invalid")
 
-    return {"post": post, "post_url": url, "posted_minutes_ago": age, "content_hash": content_hash(post)}
+    result = {"post": post, "post_url": url, "posted_minutes_ago": age, "content_hash": content_hash(post)}
+    role = body.get("target_role")
+    if role is not None:
+        if not isinstance(role, str) or len(role) > 120:
+            raise IntakeError("target_role_invalid")
+        role = unicodedata.normalize("NFKC", role).strip()
+        if not 8 <= len(role) <= 120 or not re.fullmatch(r"[\w &()+/.'’–—-]+", role):
+            raise IntakeError("target_role_invalid")
+        quote = next((line.strip() for line in post.splitlines()
+                      if unicodedata.normalize("NFKC", line.strip()).casefold() == role.casefold()), None)
+        if not quote:
+            raise IntakeError("target_role_not_in_post")
+        result["target_role"] = {"value": role, "evidence_quote": quote, "quote_verified": True}
+    return result

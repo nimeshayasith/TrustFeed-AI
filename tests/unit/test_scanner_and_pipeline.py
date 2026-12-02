@@ -12,6 +12,7 @@ from backend.validation.pipeline import OutputRejected, process, run_with_regene
 from backend.validation.post_scanner import scan_post  # noqa: E402
 from backend.validation.provenance import validate_draft  # noqa: E402
 from backend.validation.fallback_draft import build_fallback_draft, select_facts  # noqa: E402
+from backend.api.intake import IntakeError, validate_request  # noqa: E402
 
 PROFILE = json.loads((ROOT / "test-data" / "user-a-profile.json").read_text(encoding="utf-8"))["allowed_fields"]
 POST = (ROOT / "tests" / "regression-tests" / "P01-junior-devops.txt").read_text(encoding="utf-8")
@@ -231,8 +232,10 @@ def test_fallback_uses_verbatim_profile_facts_and_exact_quotes():
     assert fact_ids and all(s["text"] == by_id[s["provenance"]["ref"]] for s in segs
                             if s.get("provenance", {}).get("type") == "PROFILE_FACT")
     assert all(s["provenance"]["ref"] in POST for s in segs if s.get("provenance", {}).get("type") == "POST_EVIDENCE")
+    assert "education_001" in fact_ids  # education gives the draft a useful verified introduction
     assert not any(i.startswith("interest_") for i in fact_ids)  # interests are never presented as experience
     assert r["draft"]["subject"] == "Application for Junior DevOps Engineer"
+    assert len(segs) <= 8
 
 
 def test_fallback_picks_facts_by_overlap_with_the_post_and_limits_to_three():
@@ -240,6 +243,35 @@ def test_fallback_picks_facts_by_overlap_with_the_post_and_limits_to_three():
     assert ids and len(ids) <= 3 and "project_003" not in ids[:1]  # Prometheus/Grafana project does not match P01
     nothing = select_facts(PROFILE, "We need a pastry chef with sourdough experience.")
     assert nothing == []
+
+
+def test_fallback_matches_styled_linkedin_text_without_changing_the_cited_fact():
+    styled_aws = "".join(chr(0x1D400 + ord(letter) - ord("A")) for letter in "AWS")
+    facts = select_facts(PROFILE, "We use " + styled_aws + " for infrastructure.")
+    assert facts
+    assert any(fact["fact_id"] == "project_002" for fact in facts)
+    assert all(fact in PROFILE["facts"] for fact in facts)
+
+
+def test_fallback_cites_reviewed_resume_fact():
+    fact = {"fact_id": "resume_example", "type": "resume", "text": "I automated a Terraform deployment."}
+    profile = {"display_name": "Sample Applicant", "resume_facts": [fact]}
+    result = run_with_regeneration(lambda _: always_bad(), profile=profile, post_text=POST)
+    assert any(segment.get("provenance", {}).get("ref") == "resume_example"
+               for segment in result["draft"]["segments"])
+
+
+def test_selected_role_uses_exact_styled_heading_evidence_in_fallback():
+    heading = "𝐈𝐧𝐭𝐞𝐫𝐧 𝐒𝐨𝐟𝐭𝐰𝐚𝐫𝐞 𝐄𝐧𝐠𝐢𝐧𝐞𝐞𝐫"
+    post = f"{POST}\n{heading}\n"
+    req = validate_request(json.dumps({"post": post, "target_role": "Intern Software Engineer"}))
+    result = run_with_regeneration(lambda _: json.dumps(model_output()), profile=PROFILE, post_text=post,
+                                   target_role=req["target_role"])
+    assert result["draft_source"] == "TEMPLATE_FALLBACK"
+    assert result["draft"]["subject"] == "Application for Intern Software Engineer"
+    assert result["draft"]["segments"][1]["provenance"]["ref"] == heading
+    with pytest.raises(IntakeError, match="target_role_not_in_post"):
+        validate_request(json.dumps({"post": post, "target_role": "Senior Cloud Engineer"}))
 
 
 def test_fallback_without_verified_role_has_no_role_sentence_and_generic_subject():

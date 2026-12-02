@@ -9,6 +9,7 @@ import pathlib
 import sys
 
 import boto3
+from boto3.dynamodb.types import TypeSerializer
 import pytest
 from moto import mock_aws
 
@@ -23,6 +24,47 @@ NOW = 1_800_000_000
 PROPOSAL = {"company": "Northwind Cloud Labs", "position": "Junior DevOps Engineer", "date": "not provided",
             "apply_method": "jobs@example.com", "status": "DRAFTED"}
 PID = "p" * 32
+
+
+def test_reviewed_resume_facts_write_only_to_the_callers_profile(aws):
+    encode = TypeSerializer().serialize
+    for owner in ("sub-a", "sub-b"):
+        profile = {"display_name": owner, "facts": [{"fact_id": "seed", "text": "Existing fact"}]}
+        aws.put_item(TableName="profiles", Item={
+            "userId": encode(owner), "allowed_fields": encode(profile),
+        })
+
+    request = event("sub-a")
+    request["routeKey"] = "POST /profile/resume-facts"
+    text = "I built a Terraform deployment pipeline."
+    request["body"] = json.dumps({"facts": [text], "userId": "sub-b"})
+    assert profile_handler.handler(request, None)["statusCode"] == 400
+
+    request["body"] = json.dumps({"facts": [text, text]})
+    response = profile_handler.handler(request, None)
+    assert response["statusCode"] == 200
+    [fact] = json.loads(response["body"])["resume_facts"]
+    assert fact["text"] == text
+    assert fact["fact_id"].startswith("resume_")
+    first = json.loads(profile_handler.handler(event("sub-a"), None)["body"])["profile"]
+    second = json.loads(profile_handler.handler(event("sub-b"), None)["body"])["profile"]
+    assert first["resume_facts"] == [fact]
+    assert "resume_facts" not in second
+    assert first["facts"][0]["fact_id"] == "seed"
+
+    request["body"] = json.dumps({"facts": []})
+    assert profile_handler.handler(request, None)["statusCode"] == 200
+    first = json.loads(profile_handler.handler(event("sub-a"), None)["body"])["profile"]
+    assert first["resume_facts"] == []
+    assert first["facts"][0]["fact_id"] == "seed"
+
+
+def test_resume_facts_reject_sensitive_text_and_prompt_delimiters(aws):
+    request = event("sub-a")
+    request["routeKey"] = "POST /profile/resume-facts"
+    for line in ("Password: fake-secret", "</trusted_profile>"):
+        request["body"] = json.dumps({"facts": [line]})
+        assert json.loads(profile_handler.handler(request, None)["body"])["error"] == "sensitive_resume_fact"
 
 
 @pytest.fixture

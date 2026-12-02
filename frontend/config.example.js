@@ -5,5 +5,4 @@ window.TRUSTFEED = {
   apiUrl: "https://XXXXXXXXXX.execute-api.ap-south-1.amazonaws.com",
   clientId: "xxxxxxxxxxxxxxxxxxxxxxxxxx",
   region: "ap-south-1",
-  googleClientId: "xxxxxxxxxxxx-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.apps.googleusercontent.com",
 };

@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- The page loads NOTHING from other origins except the AWS endpoints and Google Identity / Gmail API it must call (see CSP). -->
+  <!-- The page contacts only the AWS endpoints needed for authentication and analysis. -->
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src https://*.execute-api.ap-south-1.amazonaws.com https://cognito-idp.ap-south-1.amazonaws.com https://gmail.googleapis.com https://accounts.google.com 'self'; frame-src https://accounts.google.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+        content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://*.execute-api.ap-south-1.amazonaws.com https://cognito-idp.ap-south-1.amazonaws.com 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <title>TrustFeed AI</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -17,22 +18,76 @@
 
 <main>
   <section id="login" class="card">
-    <h2>Sign in <span class="tag">synthetic test user</span></h2>
+    <h2>Sign in</h2>
     <label>Email <input id="email" type="email" autocomplete="username"></label>
     <label>Password <input id="password" type="password" autocomplete="current-password"></label>
     <button id="loginBtn">Sign in</button>
+    <form id="firstPasswordForm" class="hidden">
+      <label>Choose a new password
+        <input id="newPassword" type="password" minlength="12" autocomplete="new-password" required>
+      </label>
+      <p class="hint">Use at least 12 characters, with uppercase and lowercase letters, a number, and a symbol.</p>
+      <button type="submit">Set password and sign in</button>
+      <button id="cancelPasswordBtn" class="secondary" type="button">Cancel</button>
+    </form>
     <p id="loginMsg" class="msg"></p>
   </section>
 
   <section id="work" class="card hidden">
+    <button id="signOutBtn" class="secondary" type="button">Sign out</button>
     <h2>1. Paste the post <span class="tag">treated as untrusted text</span></h2>
-    <textarea id="post" rows="9" maxlength="8000" placeholder="Paste the LinkedIn job post here (max 8000 characters)"></textarea>
+    <textarea id="post" rows="12" aria-label="Job post" aria-describedby="postLimits" placeholder="Paste the LinkedIn job post here"></textarea>
+    <p id="postLimits" class="msg">0 / 8,000 characters · 16 KB request limit</p>
+    <label>Target role <span class="tag">optional</span>
+      <input id="targetRole" maxlength="120" placeholder="Copy the role heading from the post">
+    </label>
+    <p class="hint">For posts with multiple openings, enter the heading for the role you want in the draft.</p>
     <div class="row">
       <label>Posted how many minutes ago? <span class="tag">optional</span> <input id="age" type="number" min="0" max="525600" placeholder="unknown"></label>
       <button id="analyzeBtn">Analyse post</button>
     </div>
     <p id="status" class="msg"></p>
   </section>
+
+  <details id="resumeProfile" class="card hidden">
+    <summary>My resume facts</summary>
+    <label>Import text from a PDF <input id="resumePdf" type="file" accept=".pdf,application/pdf"></label>
+    <p class="hint">Up to 5 MB and 10 pages. The PDF is read in this browser.</p>
+    <p id="resumePdfMsg" class="msg" role="status"></p>
+    <div id="resumePreview" class="hidden">
+      <label for="resumePdfText">Extracted text</label>
+      <textarea id="resumePdfText" rows="8" readonly></textarea>
+      <button id="addPdfSelection" class="secondary" type="button">Add selected text to facts</button>
+      <button id="clearPdfPreview" class="secondary" type="button">Clear preview</button>
+    </div>
+    <form id="resumeFactsForm">
+      <label for="resumeFacts">Relevant experience, education, and projects</label>
+      <p id="resumeHelp" class="hint">Paste up to 12 facts, one per line, with 8–300 characters each. Review the text before saving. Leave out phone numbers, addresses and identity documents.</p>
+      <textarea id="resumeFacts" rows="8" aria-describedby="resumeHelp" placeholder="I built a deployment pipeline using Terraform and AWS."></textarea>
+      <button id="saveResumeFacts" type="submit">Save resume facts</button>
+      <p id="resumeMsg" class="msg" role="status"></p>
+    </form>
+  </details>
+
+  <details id="manageUsers" class="card hidden">
+    <summary>Manage users</summary>
+    <form id="inviteUserForm">
+      <label>New user's name <input id="inviteName" maxlength="100" required></label>
+      <label>New user's email <input id="inviteEmail" type="email" maxlength="254" required></label>
+      <button type="submit">Send invitation email</button>
+    </form>
+    <form id="manageRoleForm">
+      <label>Existing account email <input id="roleEmail" type="email" maxlength="254" required></label>
+      <label>Admin access
+        <select id="roleAction">
+          <option value="grant">Grant admin access</option>
+          <option value="revoke">Revoke admin access</option>
+        </select>
+      </label>
+      <button type="submit">Update access</button>
+    </form>
+    <p id="adminMsg" class="msg" role="status"></p>
+  </details>
 
   <section id="result" class="hidden">
     <div id="banner" class="banner"></div>
@@ -48,8 +103,7 @@
 </main>
 
 <div id="tip" class="tip hidden" role="tooltip"></div>
-<footer>TrustFeed AI analyses posts that you paste in. It has no access to LinkedIn. Hackathon build, single synthetic user.</footer>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
+<footer>TrustFeed AI analyses job posts you paste in. Accounts are by invitation.</footer>
 <script src="config.js"></script>
 <script src="app.js"></script>
 </body>

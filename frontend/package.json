@@ -1,0 +1,17 @@
+{
+  "name": "trustfeed-frontend",
+  "private": true,
+  "scripts": {
+    "build": "npm run build:pdf && npm run build:editor",
+    "build:pdf": "node build-pdf-assets.mjs",
+    "build:editor": "esbuild draft-editor.jsx --bundle --minify --format=esm --legal-comments=inline --outfile=dist/draft-editor-v1.mjs"
+  },
+  "dependencies": {
+    "pdfjs-dist": "6.5.438",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

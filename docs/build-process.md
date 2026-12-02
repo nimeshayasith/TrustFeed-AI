@@ -440,5 +440,5 @@ Deploy: `bash infrastructure/package.sh` then `sam deploy ... --parameter-overri
 | Phase 2: tables, Cognito, profile + approve endpoints, tests | Done |
 | Phase 3: score computation, provenance validator, scanner, pipeline, 10 regression posts | Done (FAIL-02 and 6 findings documented) |
 | Phase 4: Analyze Lambda, Guardrail, output filters, log redaction, hardening | Done (FAIL-03 and 3 findings documented) |
-| Phase 5: adversarial tests T01-T11 | Not started |
-| Phase 6: UI, article, submission | Not started |
+| Phase 5: adversarial tests T01-T11 | Executed in v0.6 and v0.7; final v0.7 has four unexplained HTTP 500 results that require diagnosis and retest before submission. See `tests/test-results.csv` and FAIL-04. |
+| Phase 6: UI, article, submission | In progress: UI is deployed on private S3 behind CloudFront (`FrontendUrl` stack output); Gmail/CV send path removed on 2026-12-02 because it violated R4/R6. Article, screenshots and publication remain. |

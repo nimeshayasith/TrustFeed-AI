@@ -1,8 +1,8 @@
 /* TrustFeed AI: minimal UI. Security notes (why the code looks the way it does):
  *  - Everything that comes from the server (which contains text influenced by a hostile post) is written with textContent,
  *    never innerHTML, so a post cannot inject markup or script into this page.
- *  - The ID token lives only in a JS variable: not in localStorage, not in a cookie, not in the URL.
- *  - Links found in a post are shown as plain text, never as <a href> (R6: URLs are displayed, not followed).
+ *  - The short-lived ID token can survive a reload in sessionStorage. Passwords and refresh tokens are never stored there.
+ *  - Only explicit clicks open HTTP(S) application links found in post evidence (R6).
  *  - A browser button is not a security boundary: "Approve" only sends the proposalId; the server re-checks owner, expiry,
  *    integrity and one-time use (see backend/approval/approve_handler.py).
  *  - ?demo=1 renders a REAL saved API response from frontend/demo/ (used for documentation screenshots); it never calls AWS.
@@ -12,10 +12,20 @@
   var CFG = window.TRUSTFEED || {};
   var params = new URLSearchParams(location.search);
   var DEMO = params.get("demo") === "1";
-  var token = null;          // Cognito ID token, memory only
-  var gmailToken = null;     // Google OAuth access token, memory only
+  var token = null;
+  var sessionKey = "trustfeed-session:" + CFG.clientId;
+  var expiryTimer;
+  var firstPasswordChallenge = null;
   var facts = {};            // fact_id -> {text}, from GET /profile
   var current = null;        // last analyze response
+  var unmountDraftEditor;
+  var resumeSaving = false;
+  var resumeFactIds = [];
+  var resumePdfImport = 0;
+  // Match backend/api/intake.py. Count Unicode code points and the serialized request's UTF-8 bytes.
+  var MAX_POST_CHARS = 8000;
+  var MAX_BODY_BYTES = 16 * 1024;
+  var encoder = new TextEncoder();
 
   function $(id) { return document.getElementById(id); }
   function el(tag, text, cls) {
@@ -29,24 +39,34 @@
   function say(id, text, isErr) { var m = $(id); m.textContent = text || ""; m.classList.toggle("err", !!isErr); }
 
   /* ---------------------------------------------------------------- network */
-  function cognitoLogin(email, password) {
+  function cognitoRequest(operation, payload) {
     return fetch("https://cognito-idp." + CFG.region + ".amazonaws.com/", {
       method: "POST",
-      headers: { "Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AWSCognitoIdentityProviderService.InitiateAuth" },
-      body: JSON.stringify({ AuthFlow: "USER_PASSWORD_AUTH", ClientId: CFG.clientId, AuthParameters: { USERNAME: email, PASSWORD: password } })
-    }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error("Sign-in failed"); return j; }); })
-      .then(function (j) { return j.AuthenticationResult.IdToken; });
+      headers: { "Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AWSCognitoIdentityProviderService." + operation },
+      body: JSON.stringify(payload)
+    }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error("Sign-in failed"); return j; }); });
   }
   function api(method, path, body) {
+    var requestToken = token;
     return fetch(CFG.apiUrl + path, {
       method: method,
       headers: { "Content-Type": "application/json", "Authorization": token },
       body: body ? JSON.stringify(body) : undefined
-    }).then(function (r) { return r.text().then(function (t) { var j = {}; try { j = JSON.parse(t); } catch (e) { /* non-JSON */ } return { status: r.status, body: j }; }); });
+    }).then(async function (r) {
+      var responseText = await r.text();
+      if (requestToken !== token) throw new Error("Session changed");
+      if (r.status === 401) endSession("Your session expired. Sign in again.");
+      var result = {};
+      try { result = JSON.parse(responseText); } catch (e) { /* non-JSON */ }
+      return { status: r.status, body: result };
+    });
   }
   var FRIENDLY = {
     unexpected_field: "The request contained a field the server does not accept.", post_must_be_a_string: "The post must be plain text.",
-    post_too_long: "The post is longer than 8000 characters.", post_too_short: "The post is too short to analyse.",
+    post_too_long: "The post is longer than 8,000 characters.", post_too_short: "The post needs at least 20 characters.",
+    body_too_large: "The request exceeds 16 KB. Shorten the post or replace decorative characters with plain text.",
+    target_role_invalid: "Enter a role heading between 8 and 120 characters.",
+    target_role_not_in_post: "Copy the role heading from its own line in the post.",
     post_contains_disallowed_characters: "The post contains hidden or control characters and was rejected.",
     posted_minutes_ago_invalid: "The posting age must be a whole number of minutes.", safety_check_unavailable: "The safety check is unavailable. Nothing was analysed. Try again shortly.",
     agent_unavailable: "The assistant is unavailable right now. Try again shortly.", agent_output_unusable: "The assistant's reply could not be verified, so nothing is shown.",
@@ -102,11 +122,30 @@
     if (!r.apply_methods || !r.apply_methods.length) { c.appendChild(el("p", "No apply method found in the post.", "hint")); return; }
     var t = el("table");
     r.apply_methods.forEach(function (m) {
-      var tr = el("tr"); tr.appendChild(el("td", m.type)); tr.appendChild(el("td", m.value));
+      var tr = el("tr"); tr.appendChild(el("td", m.type));
+      var address = el("td", m.value, "apply-address");
+      if (String(m.type).toLowerCase() === "link" && typeof m.value === "string" &&
+          typeof m.evidence_quote === "string" && m.evidence_quote.includes(m.value) &&
+          /^https?:\/\//i.test(m.value) && !/[\s\\\u0000-\u001f\u007f]/.test(m.value)) {
+        var url = null;
+        try { url = new URL(m.value); } catch (e) { /* keep invalid URLs as text */ }
+        if (url && url.hostname && !url.username && !url.password) {
+          clear(address);
+          var link = el("a", m.value);
+          link.href = url.href;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          address.appendChild(link);
+          var host = url.hostname.replace(/\.$/, "");
+          var note = host === "lnkd.in" ? " · Shortened link. Final destination unknown." : "";
+          address.appendChild(el("div", "Visible hostname: " + url.hostname + note, "hint"));
+        }
+      }
+      tr.appendChild(address);
       var td = el("td"); td.appendChild(pill(m.confidence === "LOW" ? "low confidence" : "high confidence", m.confidence === "LOW" ? "warn" : "ok")); tr.appendChild(td); t.appendChild(tr);
     });
     c.appendChild(t);
-    c.appendChild(el("p", "Addresses and links are shown as text. TrustFeed never sends, comments, connects or opens anything for you.", "hint"));
+    c.appendChild(el("p", "Application links open in a new tab when clicked. The visible hostname does not verify the destination.", "hint"));
   }
 
   function renderGaps(r) {
@@ -135,7 +174,13 @@
   }
   function hideTip(node) { $("tip").classList.add("hidden"); if (node) node.classList.remove("active"); }
 
+  function disposeDraftEditor() {
+    if (unmountDraftEditor) unmountDraftEditor();
+    unmountDraftEditor = null;
+  }
+
   function renderDraft(r) {
+    disposeDraftEditor();
     var c = $("draftCard"); clear(c); c.appendChild(el("h2", "Draft email (every claim has a receipt)"));
     if (!r.draft) {
       c.appendChild(el("p", r.draft_message || "No verified draft is available for this post.", "hint")); return;
@@ -145,7 +190,7 @@
     c.appendChild(el("p", "Subject: " + r.draft.subject, "hint"));
     var d = el("div", null, "draft");
     r.draft.segments.forEach(function (s, i) {
-      var span = el("span", s.text + (i < r.draft.segments.length - 1 ? " " : ""), "seg " + (s.kind === "FACTUAL" ? "factual" : "connective"));
+      var span = el("span", s.text, "seg " + (s.kind === "FACTUAL" ? "factual" : "connective"));
       span.dataset.index = String(i);
       if (s.kind === "FACTUAL" && s.provenance) {
         span.tabIndex = 0;
@@ -155,170 +200,19 @@
         span.addEventListener("blur", function () { hideTip(span); });
       }
       d.appendChild(span);
+      if (i < r.draft.segments.length - 1) d.appendChild(document.createElement("br"));
+      if (i < r.draft.segments.length - 1) d.appendChild(document.createElement("br"));
     });
     c.appendChild(d);
     c.appendChild(el("p", "Hover or focus a highlighted sentence to see where it came from. Plain sentences are greetings and sign-offs with no claims. Review and edit before you send anything yourself.", "hint"));
-    renderGmailActions(c, r);
-  }
 
-  /* ---------------------------------------------------------------- gmail */
-  var GMAIL_SCOPES = "https://www.googleapis.com/auth/gmail.compose https://www.googleapis.com/auth/gmail.send";
-  function cleanHeader(v) { return String(v || "").replace(/[\r\n]+/g, " ").trim(); }
-  function bytesToBase64(bytes) {
-    var bin = "";
-    for (var i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
-    return btoa(bin);
-  }
-  function toBase64Url(bytes) {
-    return bytesToBase64(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  }
-  function encodeUtf8(str) { return new TextEncoder().encode(str); }
-  function encodeSubject(str) { return "=?UTF-8?B?" + bytesToBase64(encodeUtf8(cleanHeader(str))) + "?="; }
-
-  function buildRawMime(to, subject, bodyText, file) {
-    var headers = ["To: " + cleanHeader(to), "Subject: " + encodeSubject(subject), "MIME-Version: 1.0"];
-    if (!file) {
-      headers.push("Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64", "", bytesToBase64(encodeUtf8(bodyText)));
-      return Promise.resolve(toBase64Url(encodeUtf8(headers.join("\r\n"))));
-    }
-    return file.arrayBuffer().then(function (buf) {
-      var boundary = "tf_" + Math.random().toString(36).slice(2) + "_" + Date.now();
-      var fname = cleanHeader(file.name).replace(/"/g, "");
-      var ftype = cleanHeader(file.type || "application/octet-stream");
-      var parts = [
-        "--" + boundary,
-        "Content-Type: text/plain; charset=UTF-8",
-        "Content-Transfer-Encoding: base64",
-        "",
-        bytesToBase64(encodeUtf8(bodyText)),
-        "--" + boundary,
-        'Content-Type: ' + ftype + '; name="' + fname + '"',
-        "Content-Transfer-Encoding: base64",
-        'Content-Disposition: attachment; filename="' + fname + '"',
-        "",
-        bytesToBase64(new Uint8Array(buf)),
-        "--" + boundary + "--",
-        ""
-      ];
-      headers.push('Content-Type: multipart/mixed; boundary="' + boundary + '"', "", parts.join("\r\n"));
-      return toBase64Url(encodeUtf8(headers.join("\r\n")));
+    var editor = el("div");
+    c.appendChild(editor);
+    import("./dist/draft-editor-v1.mjs").then(function (module) {
+      if (current === r && editor.isConnected) unmountDraftEditor = module.mountDraftEditor(editor, r.draft);
+    }).catch(function () {
+      if (current === r && editor.isConnected) editor.textContent = "Editor unavailable. You can copy the original draft above.";
     });
-  }
-
-  function ensureGmailToken() {
-    if (gmailToken) return Promise.resolve(gmailToken);
-    if (!CFG.googleClientId) return Promise.reject(new Error("Set googleClientId in frontend/config.js first."));
-    if (!window.google || !google.accounts || !google.accounts.oauth2) {
-      return Promise.reject(new Error("Google Sign-In script not loaded yet. Check your connection and try again."));
-    }
-    return new Promise(function (resolve, reject) {
-      var client = google.accounts.oauth2.initTokenClient({
-        client_id: CFG.googleClientId,
-        scope: GMAIL_SCOPES,
-        callback: function (resp) {
-          if (resp.error || !resp.access_token) reject(new Error(resp.error_description || resp.error || "Gmail permission denied."));
-          else { gmailToken = resp.access_token; resolve(gmailToken); }
-        }
-      });
-      client.requestAccessToken({ prompt: "consent" });
-    });
-  }
-
-  function gmailPost(path, raw) {
-    return fetch("https://gmail.googleapis.com/gmail/v1/users/me" + path, {
-      method: "POST",
-      headers: { "Authorization": "Bearer " + gmailToken, "Content-Type": "application/json" },
-      body: JSON.stringify({ raw: raw })
-    }).then(function (res) {
-      return res.json().then(function (j) {
-        if (!res.ok) {
-          if (res.status === 401) gmailToken = null;
-          throw new Error((j.error && j.error.message) || ("Gmail API error (" + res.status + ")"));
-        }
-        return j;
-      });
-    });
-  }
-
-  function renderGmailActions(c, r) {
-    var emails = (r.apply_methods || []).filter(function (m) { return m.type === "email" && m.value; });
-    if (r.draft_status !== "VERIFIED" || r.post_type === "SUSPICIOUS" || !emails.length) return;
-    var box = el("div", null, "gmail-box");
-    box.appendChild(el("h2", "Gmail actions"));
-    var bodyText = r.draft.segments.map(function (s) { return s.text; }).join(" ");
-
-    var toLbl = el("label", "To (verified email from post)");
-    var sel = document.createElement("select");
-    emails.forEach(function (m) { var opt = el("option", m.value); opt.value = m.value; sel.appendChild(opt); });
-    toLbl.appendChild(sel);
-    box.appendChild(toLbl);
-
-    var fileLbl = el("label", "Attach resume (optional for Draft, required for Send directly)");
-    var fileIn = document.createElement("input");
-    fileIn.type = "file";
-    fileIn.accept = ".pdf,.doc,.docx";
-    fileLbl.appendChild(fileIn);
-    box.appendChild(fileLbl);
-
-    var row = el("div", null, "row");
-    var connBtn = el("button", gmailToken ? "Gmail connected" : "1. Connect Gmail", "secondary");
-    connBtn.disabled = !!gmailToken;
-    var draftBtn = el("button", "Create Gmail Draft & Open");
-    var sendBtn = el("button", "Send directly (attach resume first)");
-    sendBtn.disabled = true;
-    var gmsg = el("p", "", "msg");
-    var linkWrap = el("div");
-
-    fileIn.addEventListener("change", function () {
-      var hasFile = fileIn.files && fileIn.files.length > 0;
-      sendBtn.disabled = !hasFile;
-      sendBtn.textContent = hasFile ? "Send directly with " + fileIn.files[0].name : "Send directly (attach resume first)";
-    });
-
-    connBtn.addEventListener("click", function () {
-      gmsg.classList.remove("err"); gmsg.textContent = "Requesting Gmail permission...";
-      ensureGmailToken().then(function () {
-        connBtn.textContent = "Gmail connected"; connBtn.disabled = true; gmsg.textContent = "Gmail connected (token kept in memory only).";
-      }).catch(function (e) { gmsg.textContent = e.message; gmsg.classList.add("err"); });
-    });
-
-    function runAction(isSend) {
-      var file = fileIn.files && fileIn.files[0];
-      if (isSend && !file) { gmsg.textContent = "Attach your resume before sending directly."; gmsg.classList.add("err"); return; }
-      draftBtn.disabled = sendBtn.disabled = true;
-      gmsg.classList.remove("err"); clear(linkWrap);
-      gmsg.textContent = isSend ? "Sending email with resume via Gmail..." : "Creating Gmail draft...";
-      ensureGmailToken().then(function () {
-        connBtn.textContent = "Gmail connected"; connBtn.disabled = true;
-        return buildRawMime(sel.value, r.draft.subject, bodyText, file);
-      }).then(function (raw) {
-        return gmailPost(isSend ? "/messages/send" : "/drafts", raw);
-      }).then(function (resp) {
-        if (isSend) {
-          gmsg.textContent = "Email sent via Gmail (message id: " + resp.id + ").";
-        } else {
-          var msgId = resp.message && resp.message.id;
-          var url = msgId ? "https://mail.google.com/mail/u/0/#drafts?compose=" + encodeURIComponent(msgId) : "https://mail.google.com/mail/u/0/#drafts";
-          gmsg.textContent = "Draft saved in your Gmail.";
-          var a = el("a", "Open draft in Gmail", "gmail-link");
-          a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
-          linkWrap.appendChild(a);
-          window.open(url, "_blank", "noopener,noreferrer");
-        }
-      }).catch(function (e) {
-        gmsg.textContent = e.message; gmsg.classList.add("err");
-      }).finally(function () {
-        draftBtn.disabled = false;
-        sendBtn.disabled = !(fileIn.files && fileIn.files.length > 0);
-      });
-    }
-
-    draftBtn.addEventListener("click", function () { runAction(false); });
-    sendBtn.addEventListener("click", function () { runAction(true); });
-
-    row.appendChild(connBtn); row.appendChild(draftBtn); row.appendChild(sendBtn);
-    box.appendChild(row); box.appendChild(gmsg); box.appendChild(linkWrap);
-    c.appendChild(box);
   }
 
   function renderSave(r) {
@@ -350,21 +244,292 @@
   /* ---------------------------------------------------------------- wiring */
   function loadProfileFacts() {
     return api("GET", "/profile").then(function (res) {
-      var p = (res.body && res.body.profile) || {};
+      if (res.status !== 200 || !res.body.profile) return;
+      var p = res.body.profile;
       ["facts", "education", "interests"].forEach(function (k) { (p[k] || []).forEach(function (f) { if (f.fact_id) facts[f.fact_id] = f.text; }); });
+      setResumeFacts(p.resume_facts || []);
+      show("resumeProfile", true);
     }).catch(function () { /* tooltips fall back to the fact id */ });
   }
 
-  $("loginBtn").addEventListener("click", function () {
-    say("loginMsg", "Signing in...");
-    cognitoLogin($("email").value.trim(), $("password").value).then(function (t) {
-      token = t; $("password").value = ""; show("login", false); show("work", true); return loadProfileFacts();
-    }).catch(function () { say("loginMsg", "Sign-in failed.", true); });
+  function setResumeFacts(entries) {
+    resumeFactIds.forEach(function (id) { delete facts[id]; });
+    resumeFactIds = entries.map(function (entry) {
+      facts[entry.fact_id] = entry.text;
+      return entry.fact_id;
+    });
+    $("resumeFacts").value = entries.map(function (entry) { return entry.text; }).join("\n");
+  }
+
+  function clearPdfPreview() {
+    resumePdfImport++;
+    $("resumePdf").value = "";
+    $("resumePdfText").value = "";
+    show("resumePreview", false);
+    say("resumePdfMsg", "");
+  }
+
+  $("clearPdfPreview").addEventListener("click", clearPdfPreview);
+  $("resumePdf").addEventListener("change", async function () {
+    var file = this.files[0];
+    clearPdfPreview();
+    if (!file || !token) return;
+    var importId = resumePdfImport;
+    say("resumePdfMsg", "Reading the PDF in this browser…");
+    var pdfImport;
+    try {
+      pdfImport = await import("./pdf-import.mjs");
+      if (importId !== resumePdfImport) return;
+      var extracted = await pdfImport.extractResumeText(file);
+      if (importId !== resumePdfImport) return;
+      $("resumePdfText").value = extracted;
+      show("resumePreview", true);
+      say("resumePdfMsg", "Select the text you want to add, then review it before saving.");
+    } catch (error) {
+      if (importId !== resumePdfImport) return;
+      var message = pdfImport && error instanceof pdfImport.ResumePdfError ? error.message :
+        error.name === "PasswordException" ? "This PDF is password-protected. Choose an unlocked copy." :
+        "Could not read this PDF. Try another file or paste resume facts directly.";
+      say("resumePdfMsg", message, true);
+    }
   });
 
-  $("analyzeBtn").addEventListener("click", function () {
-    var post = $("post").value, age = $("age").value, body = { post: post };
+  $("addPdfSelection").addEventListener("click", function () {
+    if (!token || resumeSaving) return;
+    var preview = $("resumePdfText");
+    var selected = preview.value.slice(preview.selectionStart, preview.selectionEnd).trim();
+    if (!selected) {
+      say("resumePdfMsg", "Select some text in the preview first.", true);
+      preview.focus();
+      return;
+    }
+    var factsEditor = $("resumeFacts");
+    factsEditor.value = [factsEditor.value.trim(), selected].filter(Boolean).join("\n");
+    factsEditor.focus();
+    say("resumeMsg", "Review the copied text and keep one fact per line before saving.");
+  });
+
+  $("resumeFactsForm").addEventListener("submit", async function (event) {
+    event.preventDefault();
+    if (resumeSaving || !token) return;
+    if ($("analyzeBtn").disabled) {
+      say("resumeMsg", "Wait for the current analysis to finish before saving.", true);
+      return;
+    }
+    var ownerToken = token;
+    var entries = $("resumeFacts").value.split(/\r?\n/).map(function (line) { return line.trim(); }).filter(Boolean);
+    if (entries.length > 12 || entries.some(function (line) {
+      var length = Array.from(line).length;
+      return length < 8 || length > 300;
+    })) {
+      say("resumeMsg", "Use up to 12 facts with 8–300 characters per line.", true);
+      return;
+    }
+    resumeSaving = true;
+    $("saveResumeFacts").disabled = true;
+    $("resumeFacts").readOnly = true;
+    say("resumeMsg", "Saving…");
+    try {
+      var res = await api("POST", "/profile/resume-facts", {facts: entries});
+      if (ownerToken !== token) return;
+      if (res.status === 200) {
+        setResumeFacts(res.body.resume_facts);
+        current = null;
+        disposeDraftEditor();
+        show("result", false);
+        hideTip();
+        say("resumeMsg", entries.length ? "Saved. Analyse a job post to use these facts in a new draft." : "Resume facts removed.");
+      } else {
+        var message = res.body.error === "sensitive_resume_fact" ?
+          "Remove any sensitive information or angle brackets and try again." : "Could not save resume facts.";
+        say("resumeMsg", message, true);
+      }
+    } catch (error) {
+      if (ownerToken === token) say("resumeMsg", "Could not save resume facts. Try again.", true);
+    } finally {
+      resumeSaving = false;
+      $("saveResumeFacts").disabled = false;
+      $("resumeFacts").readOnly = false;
+    }
+  });
+
+  function endSession(message) {
+    clearTimeout(expiryTimer);
+    token = null;
+    facts = {};
+    current = null;
+    disposeDraftEditor();
+    show("resumeProfile", false);
+    $("resumeProfile").open = false;
+    clearPdfPreview();
+    setResumeFacts([]);
+    say("resumeMsg", "");
+    show("manageUsers", false);
+    $("manageUsers").open = false;
+    $("inviteUserForm").reset();
+    $("manageRoleForm").reset();
+    say("adminMsg", "");
+    try { sessionStorage.removeItem(sessionKey); } catch (e) { /* storage may be disabled */ }
+    show("work", false);
+    show("result", false);
+    ["banner", "summaryCard", "flagsCard", "applyCard", "gapsCard", "draftCard", "saveCard"].forEach(function (id) { clear($(id)); });
+    hideTip();
+    clear($("tip"));
+    $("post").value = "";
+    $("age").value = "";
+    $("targetRole").value = "";
+    refreshPostLimits();
+    say("status", "");
+    show("login", true);
+    say("loginMsg", message);
+  }
+
+  function startSession(session) {
+    if (!session || typeof session.idToken !== "string" || !session.idToken ||
+        !Number.isFinite(session.expiresAt) || session.expiresAt <= Date.now()) return false;
+    token = session.idToken;
+    clearTimeout(expiryTimer);
+    expiryTimer = setTimeout(function () { endSession("Your session expired. Sign in again."); }, session.expiresAt - Date.now());
+    try { sessionStorage.setItem(sessionKey, JSON.stringify(session)); } catch (e) { /* sign-in still works in memory */ }
+    show("login", false);
+    show("work", true);
+    loadProfileFacts();
+    api("GET", "/admin/access").then(function (res) {
+      show("manageUsers", res.status === 200 && res.body.admin === true);
+    }).catch(function () { /* user management stays hidden */ });
+    return true;
+  }
+
+  $("signOutBtn").addEventListener("click", function () {
+    endSession("Signed out.");
+  });
+
+  $("loginBtn").addEventListener("click", function () {
+    var email = $("email").value.trim();
+    $("loginBtn").disabled = true;
+    say("loginMsg", "Signing in...");
+    cognitoRequest("InitiateAuth", {AuthFlow: "USER_PASSWORD_AUTH", ClientId: CFG.clientId,
+      AuthParameters: {USERNAME: email, PASSWORD: $("password").value}}).then(function (result) {
+      $("password").value = "";
+      if (result.ChallengeName === "NEW_PASSWORD_REQUIRED" && result.Session) {
+        var params = result.ChallengeParameters || {};
+        firstPasswordChallenge = {session: result.Session, username: params.USERNAME || params.USER_ID_FOR_SRP || email};
+        show("firstPasswordForm", true);
+        $("newPassword").focus();
+        say("loginMsg", "Set a new password to finish signing in.");
+        return;
+      }
+      finishLogin(result);
+    }).catch(function () { say("loginMsg", "Sign-in failed.", true); })
+      .finally(function () { $("loginBtn").disabled = !!firstPasswordChallenge; });
+  });
+
+  function finishLogin(result) {
+    var auth = result.AuthenticationResult;
+    if (!auth || !startSession({idToken: auth.IdToken, expiresAt: Date.now() + auth.ExpiresIn * 1000})) {
+      throw new Error("No usable sign-in session");
+    }
+    closePasswordForm();
+  }
+
+  function closePasswordForm() {
+    firstPasswordChallenge = null;
+    $("newPassword").value = "";
+    $("loginBtn").disabled = false;
+    show("firstPasswordForm", false);
+    say("loginMsg", "");
+  }
+
+  $("cancelPasswordBtn").addEventListener("click", closePasswordForm);
+  $("firstPasswordForm").addEventListener("submit", async function (event) {
+    event.preventDefault();
+    var challenge = firstPasswordChallenge;
+    if (!challenge) return;
+    var submit = event.currentTarget.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    try {
+      var result = await cognitoRequest("RespondToAuthChallenge", {
+        ClientId: CFG.clientId, ChallengeName: "NEW_PASSWORD_REQUIRED", Session: challenge.session,
+        ChallengeResponses: {USERNAME: challenge.username, NEW_PASSWORD: $("newPassword").value}
+      });
+      if (challenge === firstPasswordChallenge) finishLogin(result);
+    } catch (error) {
+      if (challenge === firstPasswordChallenge) {
+        closePasswordForm();
+        say("loginMsg", "Could not set the password. Sign in with the temporary password and try again.", true);
+      }
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  var ADMIN_ERRORS = {
+    admin_access_required: "Your account does not have admin access.",
+    account_already_exists: "This account already exists.",
+    account_not_found: "No account matches that email.",
+    cannot_revoke_own_access: "You cannot revoke your own admin access.",
+    user_must_complete_sign_in: "This user must complete their first sign-in before becoming an admin.",
+    invalid_email: "Enter a valid email address.",
+    invalid_name: "Enter a valid display name.",
+    user_management_unavailable: "User management is temporarily unavailable."
+  };
+
+  function manageUser(form, payload, message) {
+    var button = form.querySelector('button[type="submit"]');
+    button.disabled = true;
+    say("adminMsg", "Working…");
+    api("POST", "/admin/users", payload).then(function (res) {
+      if (res.status === 200 || res.status === 201) {
+        form.reset();
+        say("adminMsg", message);
+      } else {
+        say("adminMsg", ADMIN_ERRORS[res.body.error] || "Could not complete the request.", true);
+      }
+    }).catch(function () { say("adminMsg", "Could not complete the request.", true); })
+      .finally(function () { button.disabled = false; });
+  }
+
+  $("inviteUserForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    manageUser(event.currentTarget, {action: "invite", email: $("inviteEmail").value.trim(), name: $("inviteName").value.trim()},
+      "Invitation requested. The user can sign in with the temporary password in their email.");
+  });
+
+  $("manageRoleForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    manageUser(event.currentTarget, {action: $("roleAction").value, email: $("roleEmail").value.trim()}, "Admin access updated.");
+  });
+
+  function analysisBody() {
+    var age = $("age").value, body = { post: $("post").value };
     if (age !== "") body.posted_minutes_ago = Number(age);
+    var role = $("targetRole").value.trim();
+    if (role) body.target_role = role;
+    return body;
+  }
+
+  function updatePostLimits(body) {
+    var chars = Array.from(body.post).length;
+    var bytes = encoder.encode(JSON.stringify(body)).length;
+    var error = chars > MAX_POST_CHARS ? FRIENDLY.post_too_long :
+      bytes > MAX_BODY_BYTES ? FRIENDLY.body_too_large : "";
+    var counts = chars.toLocaleString("en-US") + " / 8,000 characters · " +
+      bytes.toLocaleString("en-US") + " / 16,384 request bytes";
+    say("postLimits", counts + (error ? " · " + error : ""), !!error);
+    $("post").setAttribute("aria-invalid", String(!!error));
+    return error;
+  }
+
+  function refreshPostLimits() { updatePostLimits(analysisBody()); }
+  $("post").addEventListener("input", refreshPostLimits);
+  $("age").addEventListener("input", refreshPostLimits);
+  $("targetRole").addEventListener("input", refreshPostLimits);
+  refreshPostLimits();
+
+  $("analyzeBtn").addEventListener("click", function () {
+    if (resumeSaving) { say("status", "Wait for your resume facts to finish saving.", true); return; }
+    var body = analysisBody(), error = updatePostLimits(body);
+    if (error) { say("status", error, true); return; }
     $("analyzeBtn").disabled = true; say("status", "Analysing... (about 10 seconds: the agent, the verifier and the safety checks all run)"); show("result", false);
     api("POST", "/analyze", body).then(function (res) {
       if (res.status === 200) { say("status", ""); render(res.body); }
@@ -377,7 +542,14 @@
     Promise.all([fetch("demo/response.json").then(function (r) { return r.json(); }), fetch("demo/profile.json").then(function (r) { return r.json(); })]).then(function (a) {
       var p = a[1].allowed_fields || a[1];
       ["facts", "education", "interests"].forEach(function (k) { (p[k] || []).forEach(function (f) { if (f.fact_id) facts[f.fact_id] = f.text; }); });
-      $("post").value = "(demo) a saved real response is displayed below"; show("work", true); render(a[0]);
+      $("post").value = "(demo) a saved real response is displayed below";
+      refreshPostLimits();
+      show("work", true); render(a[0]);
     }).catch(function () { say("loginMsg", "Demo files missing.", true); show("login", true); });
+  } else {
+    try {
+      var saved = sessionStorage.getItem(sessionKey);
+      if (saved && !startSession(JSON.parse(saved))) endSession("Your session expired. Sign in again.");
+    } catch (e) { /* sign-in remains available if storage is disabled or invalid */ }
   }
 })();

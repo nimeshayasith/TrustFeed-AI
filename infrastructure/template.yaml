@@ -114,13 +114,22 @@ Resources:
       TokenValidityUnits: { IdToken: minutes }
       PreventUserExistenceErrors: ENABLED
 
+  AppAdminGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: trustfeed-admins
+      UserPoolId: !Ref UserPool
+
   # ---------------------------------------------------------------- API
   Api:
     Type: AWS::Serverless::HttpApi
     Properties:
       DefaultRouteSettings: { ThrottlingBurstLimit: 10, ThrottlingRateLimit: 5 }
-      CorsConfiguration: # the local demo UI only (frontend/, served on port 8080); no wildcard origin
-        AllowOrigins: ["http://localhost:8080", "http://127.0.0.1:8080"]
+      CorsConfiguration: # local development plus this stack's HTTPS CloudFront site; never a wildcard origin
+        AllowOrigins:
+          - "http://localhost:8080"
+          - "http://127.0.0.1:8080"
+          - !Sub "https://${FrontendDistribution.DomainName}"
         AllowHeaders: [authorization, content-type]
         AllowMethods: [GET, POST, OPTIONS]
         MaxAge: 600
@@ -143,12 +152,48 @@ Resources:
       Policies:
         - Version: "2012-10-17"
           Statement:
-            - Sid: ReadProfilesOnly # GetItem on ONE table: no Scan, Query, Put, Update, Delete
+            - Sid: ReadProfilesOnly
               Effect: Allow
               Action: dynamodb:GetItem
               Resource: !GetAtt ProfilesTable.Arn
+            - Sid: SaveResumeFacts
+              Effect: Allow
+              Action: dynamodb:UpdateItem
+              Resource: !GetAtt ProfilesTable.Arn
       Events:
         Get: { Type: HttpApi, Properties: { ApiId: !Ref Api, Method: GET, Path: /profile } }
+        SaveResumeFacts: { Type: HttpApi, Properties: { ApiId: !Ref Api, Method: POST, Path: /profile/resume-facts } }
+
+  AppAdminFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../build/lambda/
+      Handler: backend.api.admin_handler.handler
+      Environment:
+        Variables:
+          USER_POOL_ID: !Ref UserPool
+          PROFILES_TABLE: !Ref ProfilesTable
+      Policies:
+        - Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Action:
+                - cognito-idp:AdminListGroupsForUser
+                - cognito-idp:AdminGetUser
+                - cognito-idp:AdminCreateUser
+                - cognito-idp:AdminAddUserToGroup
+                - cognito-idp:AdminRemoveUserFromGroup
+              Resource: !GetAtt UserPool.Arn
+            - Effect: Allow
+              Action: dynamodb:PutItem
+              Resource: !GetAtt ProfilesTable.Arn
+      Events:
+        Access: { Type: HttpApi, Properties: { ApiId: !Ref Api, Method: GET, Path: /admin/access } }
+        Users: { Type: HttpApi, Properties: { ApiId: !Ref Api, Method: POST, Path: /admin/users } }
+
+  AppAdminLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: { LogGroupName: !Sub "/aws/lambda/${AppAdminFunction}", RetentionInDays: !Ref LogRetentionDays }
 
   ApproveFunction:
     Type: AWS::Serverless::Function
@@ -245,6 +290,71 @@ Resources:
     Type: AWS::Logs::LogGroup
     Properties: { LogGroupName: !Sub "/aws/lambda/${AnalyzeFunction}", RetentionInDays: !Ref LogRetentionDays }
 
+  # ---------------------------------------------------------------- frontend hosting
+  # Private bucket + CloudFront keep the static UI HTTPS-only without exposing a public S3 website.
+  FrontendBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules: [{ ObjectOwnership: BucketOwnerEnforced }]
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+
+  FrontendOriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub "${AWS::StackName}-frontend-oac"
+        Description: CloudFront-only access to the TrustFeed frontend bucket
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  FrontendDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: TrustFeed AI static frontend
+        DefaultRootObject: index.html
+        Origins:
+          - Id: FrontendS3Origin
+            DomainName: !GetAtt FrontendBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt FrontendOriginAccessControl.Id
+            S3OriginConfig: { OriginAccessIdentity: "" }
+        DefaultCacheBehavior:
+          TargetOriginId: FrontendS3Origin
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD]
+          CachedMethods: [GET, HEAD]
+          Compress: true
+          ForwardedValues:
+            QueryString: false
+            Cookies: { Forward: none }
+        ViewerCertificate: { CloudFrontDefaultCertificate: true }
+
+  FrontendBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref FrontendBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AllowCloudFrontReadOnly
+            Effect: Allow
+            Principal: { Service: cloudfront.amazonaws.com }
+            Action: s3:GetObject
+            Resource: !Sub "${FrontendBucket.Arn}/*"
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${FrontendDistribution}"
+
 Outputs:
   ApiUrl: { Value: !Sub "https://${Api}.execute-api.${AWS::Region}.amazonaws.com" }
   UserPoolId: { Value: !Ref UserPool }
@@ -257,3 +367,5 @@ Outputs:
   ApproveFunctionName: { Value: !Ref ApproveFunction }
   AnalyzeFunctionName: { Value: !Ref AnalyzeFunction }
   SubmissionsTable: { Value: !Ref SubmissionsTable }
+  FrontendBucketName: { Value: !Ref FrontendBucket }
+  FrontendUrl: { Value: !Sub "https://${FrontendDistribution.DomainName}" }

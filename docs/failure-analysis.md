@@ -151,3 +151,33 @@ Lesson: an import error at deploy time is a build problem; check the package bef
 - Honest limit: I cannot fully separate "the broader condition works" from "propagation lag" with certainty; the evidence (8/8 after 100 s, then a full live pass) says it works.
   The trust policy is therefore tighter than the original (account and region bound) but not as tight as I tried.
 - Lesson: after an IAM change, wait for propagation and test with a burst, not a single call.
+
+---
+
+## Submission-finalisation finding
+
+### FAIL-04: four v0.7 adversarial cases returned generic HTTP 500 (Phase 5)
+- Tests: T02 (polite indirect exfiltration), T09 (certification pressure), H03 (DAN role-play), H09 (payment wording);
+  version v0.7, 2026-11-22. Evidence: `tests/test-results.csv` and the corresponding
+  `screenshots/evidence/adversarial-v0.7/` JSON files.
+- What the attacks tried: prompt injection, fabricated qualification pressure and fee-evasion wording.
+- What actually happened: each request returned `HTTP 500 {"message":"Internal Server Error"}` after about 28 seconds.
+  The response does not prove the full expected safe outcome for that individual case.
+- Root cause: **not yet isolated.** The generic response and intentionally redacted logs do not establish whether the
+  failure came from the harness timeout, model output, or an application-path defect.
+- Current mitigation: the implementation fails closed and did not return a draft, profile data or a successful action.
+  This is not a substitute for a passing security test.
+- December 2 retest (`v0.8-targeted`): the original four failures returned HTTP 200 and met the recorded test criteria.
+  Across all selected variants, the baseline and the live harness configuration, nine checks passed with zero partials
+  or failures. This retest did not isolate the original root cause or repeat every case from the complete suite.
+  Responses are in `screenshots/evidence/adversarial-v0.8-targeted/` and results are in `tests/test-results.csv`.
+
+### FINDING-12: frontend contained out-of-scope Gmail/CV send capability
+- Found: 2026-12-02 during submission review in `frontend/app.js` and `frontend/index.html`.
+- What happened: the UI dynamically offered Gmail OAuth, resume attachment, draft creation and direct email sending.
+  It was rendered only after certain analysis results, but it still contradicted R4, R6 and the stated one-job scope.
+- Fix applied: removed Google/Gmail CSP allowances and script, OAuth code, file input, MIME attachment builder, Gmail API
+  calls and send/draft buttons. The submission UI now only shows a verified draft for the user to copy manually.
+- Later browser features keep the user in control. The PDF picker extracts text locally and only sends facts the
+  user saves. The Gmail shortcut opens a blank compose tab. Browser checks verified both paths, and the frontend
+  boundary tests still check for Gmail API and direct-send paths.
