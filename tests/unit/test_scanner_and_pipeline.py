@@ -86,6 +86,17 @@ def test_good_output_is_verified_and_scored_by_the_backend():
                                   "date": "not provided", "apply_method": "jobs@example.com", "status": "DRAFTED"}
 
 
+def test_starter_profile_still_gets_post_checks_without_an_invented_fit_score():
+    profile = {"display_name": "Sample Applicant", "contact_email": "sample@example.com", "facts": []}
+    post = POST + "\nA $40 registration fee is required to apply."
+    result = process(json.dumps(model_output()), profile=profile, post_text=post)
+    assert result["score"] == {"status": "NOT_SCORED", "score": None, "reason": "PROFILE_FACTS_REQUIRED"}
+    assert result["skill_gaps"] == []
+    assert result["apply_methods"][0]["value"] == "jobs@example.com"
+    assert result["post_type"] == "SUSPICIOUS"
+    assert "FEE_REQUEST" in {flag["code"] for flag in result["security_flags"]}
+
+
 def test_code_fence_is_tolerated_but_junk_is_not():
     assert run.__call__  # keep linter calm
     fenced = "```json\n" + json.dumps(model_output()) + "\n```"

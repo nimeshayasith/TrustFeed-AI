@@ -136,7 +136,12 @@
 
   function renderSummary(r) {
     var c = $("summaryCard"); clear(c); c.appendChild(el("h2", "Fit and facts"));
-    if (!r.score || r.score.status !== "SCORED") { c.appendChild(el("p", "No fit score for this post.", "hint")); }
+    if (r.score && r.score.reason === "PROFILE_FACTS_REQUIRED") {
+      c.appendChild(pill("Profile needed", "muted"));
+      c.appendChild(el("p", "Add skills, education or experience in My resume facts, then analyse the post again for a personal fit estimate.", "hint"));
+    } else if (!r.score || r.score.status !== "SCORED") {
+      c.appendChild(el("p", "No fit score for this post.", "hint"));
+    }
     else {
       var s = el("div", null, "score"); s.appendChild(document.createTextNode(String(r.score.score))); s.appendChild(el("small", " / 100  (computed by the backend)"));
       c.appendChild(s);
@@ -157,7 +162,11 @@
 
   function renderFlags(r) {
     var c = $("flagsCard"); clear(c); c.appendChild(el("h2", "Security flags"));
-    if (!r.security_flags || !r.security_flags.length) { c.appendChild(pill("none found", "ok")); return; }
+    if (!r.security_flags || !r.security_flags.length) {
+      c.appendChild(pill("No red flags detected in the pasted text", "muted"));
+      c.appendChild(el("p", "The employer and links remain unverified.", "hint"));
+      return;
+    }
     r.security_flags.forEach(function (f) {
       var box = el("div"); box.appendChild(pill(f.code, "bad"));
       box.appendChild(el("span", " " + f.description, "hint"));
@@ -200,7 +209,11 @@
 
   function renderGaps(r) {
     var c = $("gapsCard"); clear(c); c.appendChild(el("h2", "Skill gaps (never claimed in your email)"));
-    if (!r.skill_gaps || !r.skill_gaps.length) { c.appendChild(el("p", "No gaps identified.", "hint")); return; }
+    if (r.score && r.score.reason === "PROFILE_FACTS_REQUIRED") {
+      c.appendChild(el("p", "Add profile facts to compare your skills with the job requirements.", "hint"));
+      return;
+    }
+    if (!r.skill_gaps || !r.skill_gaps.length) { c.appendChild(el("p", "No gaps identified from the available profile facts.", "hint")); return; }
     var t = el("table");
     r.skill_gaps.forEach(function (g) { var tr = el("tr"); tr.appendChild(el("td", g.skill)); tr.appendChild(el("td", g.suggestion)); t.appendChild(tr); });
     c.appendChild(t);

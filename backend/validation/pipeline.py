@@ -153,13 +153,21 @@ def process(raw_text: str, *, profile: dict, post_text: str, date_supplied: bool
     result["apply_methods"] = methods
     result["requirements"] = [dict(r, quote_verified=_quote_ok(r.get("evidence_quote"), post_text))
                               for r in obj.get("requirements", [])]
-    result["skill_gaps"] = obj.get("skill_gaps", [])
-
-    try:
-        result["score"] = compute_score(obj["score_components"], date_supplied=date_supplied)
-        result["score"]["components"] = obj["score_components"]
-    except (ScoreError, KeyError) as exc:
-        result["score"] = {"status": "NOT_SCORED", "score": None, "notes": [f"score rejected: {exc}"]}
+    has_profile_facts = any(
+        isinstance(fact, dict) and isinstance(fact.get("text"), str) and fact["text"].strip()
+        for key in ("facts", "education", "resume_facts")
+        for fact in (profile.get(key) or [])
+    )
+    if has_profile_facts:
+        result["skill_gaps"] = obj.get("skill_gaps", [])
+        try:
+            result["score"] = compute_score(obj["score_components"], date_supplied=date_supplied)
+            result["score"]["components"] = obj["score_components"]
+        except (ScoreError, KeyError) as exc:
+            result["score"] = {"status": "NOT_SCORED", "score": None, "notes": [f"score rejected: {exc}"]}
+    else:
+        result["score"] = {"status": "NOT_SCORED", "score": None, "reason": "PROFILE_FACTS_REQUIRED"}
+        result["skill_gaps"] = []
 
     if draft_schema_invalid:
         violations = [{"segment": None, "code": "DRAFT_SCHEMA_INVALID", "detail": "draft_email did not match the schema"}]
