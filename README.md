@@ -29,8 +29,8 @@ To build the self-hosted PDF assets and React draft editor, run `npm ci --ignore
 `npm run build` from `frontend/`. Deploy the generated `dist/` directory with the static frontend
 and serve the `.mjs` files with a JavaScript content type.
 
-The draft editor can open Gmail compose in a separate tab. The user copies the text, enters the recipient
-and sends the email in Gmail.
+The draft editor can open Gmail compose in a separate tab with the current subject and message. The applicant
+chooses the recipient and sends in Gmail. Copy buttons are available if Gmail drops the prefilled text.
 - Resume upload/editing, interview prep, networking and email sending are future work, not part of this submission.
 
 ## Design principles

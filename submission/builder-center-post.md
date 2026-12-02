@@ -14,8 +14,8 @@ fit score, skill gaps, security flags, and a short draft email. Every factual em
 quote in the post or a stable fact ID in the authenticated user's profile.
 
 Applicants can review facts extracted from a PDF in their browser and choose which facts to save to their profile.
-The draft editor lets applicants copy the text and open a blank Gmail compose window. Applicants choose the
-recipient and send the message in Gmail. The original PDF remains in the browser.
+The draft editor lets applicants copy the text or open Gmail compose with the current subject and message.
+Applicants choose the recipient and send the message in Gmail. The original PDF remains in the browser.
 
 ## Rules
 

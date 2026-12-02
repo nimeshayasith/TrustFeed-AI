@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 
 const GMAIL_COMPOSE = "https://mail.google.com/mail/?view=cm&fs=1";
+const MAX_COMPOSE_URL_LENGTH = 6000;
 
 function DraftEditor({ originalSubject, originalMessage }) {
   const [subject, setSubject] = useState(originalSubject);
@@ -24,8 +25,29 @@ function DraftEditor({ originalSubject, originalMessage }) {
     setStatus("");
   }
 
+  function openGmail() {
+    const url = new URL(GMAIL_COMPOSE);
+    url.searchParams.set("su", subject);
+    url.searchParams.set("body", message);
+    if (url.href.length > MAX_COMPOSE_URL_LENGTH) {
+      window.open(GMAIL_COMPOSE, "_blank", "noopener,noreferrer");
+      setStatus("This draft is too long to prefill. Use Copy subject and Copy message, then paste them in Gmail.");
+      return;
+    }
+    window.open(url.href, "_blank", "noopener,noreferrer");
+    setStatus("If Gmail opens without your draft, use Copy subject and Copy message to paste it.");
+  }
+
   return (
-    <details>
+    <>
+      <div className="row">
+        <button type="button" onClick={openGmail}>Open draft in Gmail</button>
+        <button type="button" className="secondary" onClick={() => copy(subject, "Subject")}>Copy subject</button>
+        <button type="button" className="secondary" onClick={() => copy(message, "Message")}>Copy message</button>
+      </div>
+      <p className="hint">Opening the draft shares its subject and message with Gmail. Add the recipient and review the email there before sending.</p>
+      <p className="msg" role="status">{status}</p>
+      <details>
       <summary>Edit or copy draft</summary>
       <label>
         Subject
@@ -39,15 +61,9 @@ function DraftEditor({ originalSubject, originalMessage }) {
       <div className="row">
         <button type="button" onClick={() => copy("Subject: " + subject + "\n\n" + message, "Draft")}>Copy draft</button>
         <button type="button" className="secondary" disabled={!edited} onClick={reset}>Reset edits</button>
-        <span className="msg" role="status">{status}</span>
       </div>
-      <p className="hint">Gmail opens a separate compose window. Copy the subject and message into it and enter the recipient there.</p>
-      <div className="row">
-        <a href={GMAIL_COMPOSE} target="_blank" rel="noopener noreferrer">Open Gmail compose</a>
-        <button type="button" className="secondary" onClick={() => copy(subject, "Subject")}>Copy subject</button>
-        <button type="button" className="secondary" onClick={() => copy(message, "Message")}>Copy message</button>
-      </div>
-    </details>
+      </details>
+    </>
   );
 }
 

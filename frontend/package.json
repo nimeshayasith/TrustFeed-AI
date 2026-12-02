@@ -4,7 +4,7 @@
   "scripts": {
     "build": "npm run build:pdf && npm run build:editor",
     "build:pdf": "node build-pdf-assets.mjs",
-    "build:editor": "esbuild draft-editor.jsx --bundle --minify --format=esm --legal-comments=inline --outfile=dist/draft-editor-v1.mjs"
+    "build:editor": "esbuild draft-editor.jsx --bundle --minify --format=esm --legal-comments=inline --outfile=dist/draft-editor-v2.mjs"
   },
   "dependencies": {
     "pdfjs-dist": "6.5.438",

@@ -535,6 +535,7 @@ Tone: honest, specific, no hype. Never claim automatic LinkedIn access.
 | 2026-12-02 | Added reviewed resume facts to the authenticated user's profile | Users save selected plain-text facts under their own profile. The separate field preserves seeded facts and uses stable source IDs for draft provenance. |
 | 2026-12-02 | Added local extraction of selectable text from PDF resumes | A self-hosted PDF worker reads the file in the browser. Only facts the user selects, reviews and saves are sent to the profile API. |
 | 2026-12-02 | Moved the draft editor to React and added a Gmail compose shortcut | The browser opens Gmail only on click. The user copies the subject and message and sends through their own mail account. |
+| 2026-12-02 | Added Cognito token renewal and a visible Gmail draft handoff | The app renews the JWT within the same tab. Opening Gmail is a user action that prefills the current subject and message. The user enters the recipient and sends. |
 
 ---
 

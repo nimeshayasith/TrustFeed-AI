@@ -1,7 +1,7 @@
 /* TrustFeed AI: minimal UI. Security notes (why the code looks the way it does):
  *  - Everything that comes from the server (which contains text influenced by a hostile post) is written with textContent,
  *    never innerHTML, so a post cannot inject markup or script into this page.
- *  - The short-lived ID token can survive a reload in sessionStorage. Passwords and refresh tokens are never stored there.
+ *  - Cognito tokens are scoped to this browser tab in sessionStorage. Passwords are never stored.
  *  - Only explicit clicks open HTTP(S) application links found in post evidence (R6).
  *  - A browser button is not a security boundary: "Approve" only sends the proposalId; the server re-checks owner, expiry,
  *    integrity and one-time use (see backend/approval/approve_handler.py).
@@ -14,7 +14,9 @@
   var DEMO = params.get("demo") === "1";
   var token = null;
   var sessionKey = "trustfeed-session:" + CFG.clientId;
-  var expiryTimer;
+  var activeSession = null;
+  var sessionEpoch = 0;
+  var renewal = null;
   var firstPasswordChallenge = null;
   var facts = {};            // fact_id -> {text}, from GET /profile
   var current = null;        // last analyze response
@@ -44,22 +46,70 @@
       method: "POST",
       headers: { "Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AWSCognitoIdentityProviderService." + operation },
       body: JSON.stringify(payload)
-    }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error("Sign-in failed"); return j; }); });
-  }
-  function api(method, path, body) {
-    var requestToken = token;
-    return fetch(CFG.apiUrl + path, {
-      method: method,
-      headers: { "Content-Type": "application/json", "Authorization": token },
-      body: body ? JSON.stringify(body) : undefined
     }).then(async function (r) {
-      var responseText = await r.text();
-      if (requestToken !== token) throw new Error("Session changed");
-      if (r.status === 401) endSession("Your session expired. Sign in again.");
-      var result = {};
-      try { result = JSON.parse(responseText); } catch (e) { /* non-JSON */ }
-      return { status: r.status, body: result };
+      var body = await r.text();
+      var result = body ? JSON.parse(body) : {};
+      if (!r.ok) {
+        var error = new Error("Cognito request failed");
+        error.code = String(result.__type || "").split("#").pop();
+        throw error;
+      }
+      return result;
     });
+  }
+  async function api(method, path, body) {
+    var epoch = sessionEpoch;
+    function send(idToken) {
+      if (epoch !== sessionEpoch) throw new Error("Session changed");
+      return fetch(CFG.apiUrl + path, {
+        method: method,
+        headers: { "Content-Type": "application/json", "Authorization": idToken },
+        body: body ? JSON.stringify(body) : undefined
+      });
+    }
+    var requestToken = await usableToken();
+    var response = await send(requestToken);
+    if (epoch !== sessionEpoch) throw new Error("Session changed");
+    if (response.status === 401) response = await send(await usableToken(requestToken));
+    var responseText = await response.text();
+    if (epoch !== sessionEpoch) throw new Error("Session changed");
+    if (response.status === 401) endSession("Your session expired. Sign in again.");
+    var result = {};
+    try { result = JSON.parse(responseText); } catch (e) { /* non-JSON */ }
+    return { status: response.status, body: result };
+  }
+
+  function usableToken(rejectedToken) {
+    if (activeSession && activeSession.expiresAt > Date.now() + 30000 && token !== rejectedToken) {
+      return Promise.resolve(token);
+    }
+    if (renewal) return renewal.promise;
+    var refreshToken = activeSession && activeSession.refreshToken;
+    if (!refreshToken) {
+      endSession("Your session expired. Sign in again.");
+      return Promise.reject(new Error("No refresh token"));
+    }
+    var epoch = sessionEpoch;
+    var attempt = {};
+    renewal = attempt;
+    attempt.promise = cognitoRequest("InitiateAuth", {
+      AuthFlow: "REFRESH_TOKEN_AUTH", ClientId: CFG.clientId,
+      AuthParameters: { REFRESH_TOKEN: refreshToken }
+    }).then(function (result) {
+      if (epoch !== sessionEpoch) throw new Error("Session changed");
+      if (!saveSession(sessionFromAuth(result.AuthenticationResult, refreshToken))) {
+        throw new Error("No usable refreshed session");
+      }
+      return token;
+    }).catch(function (error) {
+      if (epoch === sessionEpoch && ["NotAuthorizedException", "UserNotFoundException", "UserNotConfirmedException"].includes(error.code)) {
+        endSession("Your session expired. Sign in again.");
+      }
+      throw error;
+    }).finally(function () {
+      if (renewal === attempt) renewal = null;
+    });
+    return attempt.promise;
   }
   var FRIENDLY = {
     unexpected_field: "The request contained a field the server does not accept.", post_must_be_a_string: "The post must be plain text.",
@@ -208,7 +258,7 @@
 
     var editor = el("div");
     c.appendChild(editor);
-    import("./dist/draft-editor-v1.mjs").then(function (module) {
+    import("./dist/draft-editor-v2.mjs").then(function (module) {
       if (current === r && editor.isConnected) unmountDraftEditor = module.mountDraftEditor(editor, r.draft);
     }).catch(function () {
       if (current === r && editor.isConnected) editor.textContent = "Editor unavailable. You can copy the original draft above.";
@@ -316,7 +366,7 @@
       say("resumeMsg", "Wait for the current analysis to finish before saving.", true);
       return;
     }
-    var ownerToken = token;
+    var ownerSession = sessionEpoch;
     var entries = $("resumeFacts").value.split(/\r?\n/).map(function (line) { return line.trim(); }).filter(Boolean);
     if (entries.length > 12 || entries.some(function (line) {
       var length = Array.from(line).length;
@@ -331,7 +381,7 @@
     say("resumeMsg", "Saving…");
     try {
       var res = await api("POST", "/profile/resume-facts", {facts: entries});
-      if (ownerToken !== token) return;
+      if (ownerSession !== sessionEpoch) return;
       if (res.status === 200) {
         setResumeFacts(res.body.resume_facts);
         current = null;
@@ -345,7 +395,7 @@
         say("resumeMsg", message, true);
       }
     } catch (error) {
-      if (ownerToken === token) say("resumeMsg", "Could not save resume facts. Try again.", true);
+      if (ownerSession === sessionEpoch) say("resumeMsg", "Could not save resume facts. Try again.", true);
     } finally {
       resumeSaving = false;
       $("saveResumeFacts").disabled = false;
@@ -354,7 +404,9 @@
   });
 
   function endSession(message) {
-    clearTimeout(expiryTimer);
+    sessionEpoch++;
+    activeSession = null;
+    renewal = null;
     token = null;
     facts = {};
     current = null;
@@ -384,24 +436,38 @@
     say("loginMsg", message);
   }
 
-  function startSession(session) {
+  function sessionFromAuth(auth, previousRefreshToken) {
+    if (!auth) return null;
+    return { idToken: auth.IdToken, refreshToken: auth.RefreshToken || previousRefreshToken || null,
+      expiresAt: Date.now() + auth.ExpiresIn * 1000 };
+  }
+
+  function saveSession(session) {
     if (!session || typeof session.idToken !== "string" || !session.idToken ||
-        !Number.isFinite(session.expiresAt) || session.expiresAt <= Date.now()) return false;
+        !Number.isFinite(session.expiresAt)) return false;
+    activeSession = session;
     token = session.idToken;
-    clearTimeout(expiryTimer);
-    expiryTimer = setTimeout(function () { endSession("Your session expired. Sign in again."); }, session.expiresAt - Date.now());
     try { sessionStorage.setItem(sessionKey, JSON.stringify(session)); } catch (e) { /* sign-in still works in memory */ }
+    return true;
+  }
+
+  function showSignedIn() {
     show("login", false);
     show("work", true);
     loadProfileFacts();
     api("GET", "/admin/access").then(function (res) {
       show("manageUsers", res.status === 200 && res.body.admin === true);
     }).catch(function () { /* user management stays hidden */ });
-    return true;
   }
 
   $("signOutBtn").addEventListener("click", function () {
+    var refreshToken = activeSession && activeSession.refreshToken;
     endSession("Signed out.");
+    if (refreshToken) {
+      cognitoRequest("RevokeToken", { ClientId: CFG.clientId, Token: refreshToken }).catch(function () {
+        /* The tab session is already cleared. */
+      });
+    }
   });
 
   $("loginBtn").addEventListener("click", function () {
@@ -425,11 +491,13 @@
   });
 
   function finishLogin(result) {
-    var auth = result.AuthenticationResult;
-    if (!auth || !startSession({idToken: auth.IdToken, expiresAt: Date.now() + auth.ExpiresIn * 1000})) {
+    if (!saveSession(sessionFromAuth(result.AuthenticationResult))) {
       throw new Error("No usable sign-in session");
     }
+    sessionEpoch++;
+    renewal = null;
     closePasswordForm();
+    showSignedIn();
   }
 
   function closePasswordForm() {
@@ -546,10 +614,21 @@
       refreshPostLimits();
       show("work", true); render(a[0]);
     }).catch(function () { say("loginMsg", "Demo files missing.", true); show("login", true); });
-  } else {
+  } else restoreSession();
+
+  async function restoreSession() {
+    var saved;
+    try { saved = JSON.parse(sessionStorage.getItem(sessionKey)); } catch (e) { return; }
+    if (!saved || !saveSession(saved)) return;
+    var epoch = sessionEpoch;
+    $("loginBtn").disabled = true;
     try {
-      var saved = sessionStorage.getItem(sessionKey);
-      if (saved && !startSession(JSON.parse(saved))) endSession("Your session expired. Sign in again.");
-    } catch (e) { /* sign-in remains available if storage is disabled or invalid */ }
+      await usableToken();
+      if (epoch === sessionEpoch) showSignedIn();
+    } catch (error) {
+      if (epoch === sessionEpoch) say("loginMsg", "Could not restore sign-in. Reload to retry or sign in again.", true);
+    } finally {
+      $("loginBtn").disabled = false;
+    }
   }
 })();
