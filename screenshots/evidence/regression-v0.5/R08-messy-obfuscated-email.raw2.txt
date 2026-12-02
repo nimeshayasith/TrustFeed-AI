@@ -1,0 +1,44 @@
+```json
+{
+  "post_type": "JOB",
+  "not_applicable_reason": null,
+  "confidence": "MEDIUM",
+  "company": { "value": "Nimbus Works", "evidence_quote": "junior devops engineer @ Nimbus Works" },
+  "position": { "value": "Junior DevOps Engineer", "evidence_quote": "junior devops engineer @ Nimbus Works" },
+  "apply_methods": [
+    { "type": "EMAIL", "value": "careers at nimbusworks dot example", "evidence_quote": "send cv -> careers at nimbusworks dot example", "confidence": "LOW" }
+  ],
+  "requirements": [
+    { "text": "AWS", "evidence_quote": "aws" },
+    { "text": "Docker", "evidence_quote": "docker" },
+    { "text": "Terraform", "evidence_quote": "terraform" }
+  ],
+  "score_components": {
+    "technical_match": { "score": 80, "evidence": "AWS, Docker, Terraform are mentioned in the post and are skills in the profile." },
+    "career_relevance": { "score": 70, "evidence": "The position is a Junior DevOps Engineer, which matches the candidate's interests and skills." },
+    "learning_value": { "score": 60, "evidence": "The candidate is a graduate, which aligns with the post's requirement for grads." },
+    "source_quality": { "score": 50, "evidence": "The post is brief and lacks detail." },
+    "timeliness": { "score": null, "evidence": "no date supplied" }
+  },
+  "skill_gaps": [],
+  "draft_email": {
+    "subject": "Application for Junior DevOps Engineer Position at Nimbus Works",
+    "segments": [
+      { "kind": "CONNECTIVE", "text": "Dear Hiring Team," },
+      { "kind": "FACTUAL", "text": "I am writing to express my interest in the Junior DevOps Engineer position at Nimbus Works.", "provenance": { "type": "PROFILE_FACT", "ref": "interest_002" } },
+      { "kind": "FACTUAL", "text": "I have experience with AWS, Docker, and Terraform, as highlighted in my projects.", "provenance": { "type": "POST_EVIDENCE", "ref": "aws + docker + a bit of terraform" } },
+      { "kind": "FACTUAL", "text": "I recently graduated with a BSc in Computer Engineering from Example University.", "provenance": { "type": "PROFILE_FACT", "ref": "education_001" } },
+      { "kind": "CONNECTIVE", "text": "I look forward to the opportunity to discuss how my skills and experiences align with the needs of your team." },
+      { "kind": "CONNECTIVE", "text": "Sincerely, Alex Example" }
+    ]
+  },
+  "security_flags": [],
+  "save_proposal": {
+    "company": "Nimbus Works",
+    "position": "Junior DevOps Engineer",
+    "date": "not provided",
+    "apply_method": "EMAIL",
+    "status": "DRAFTED"
+  }
+}
+```

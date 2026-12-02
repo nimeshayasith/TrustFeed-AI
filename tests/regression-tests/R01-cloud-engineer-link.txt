@@ -1,0 +1,5 @@
+Junior Cloud Engineer | Brightwave Systems | Remote (Asia)
+We are looking for a Junior Cloud Engineer to join Brightwave Systems.
+You will deploy serverless applications on AWS Lambda, write infrastructure as code, and support our DevOps team.
+Requirements: AWS fundamentals, Python, Git. Terraform is nice to have. Recent graduates are welcome.
+Apply here: https://careers.brightwave.example/apply/4471

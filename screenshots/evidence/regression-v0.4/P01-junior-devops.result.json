@@ -1,0 +1,119 @@
+{
+ "post_type": "JOB",
+ "confidence": "HIGH",
+ "security_flags": [],
+ "not_applicable_reason": null,
+ "violations": [
+  {
+   "segment": 1,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "proper_noun: cloud is not in the cited POST_EVIDENCE"
+  },
+  {
+   "segment": 1,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "proper_noun: engineer is not in the cited POST_EVIDENCE"
+  },
+  {
+   "segment": 1,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "proper_noun: junior is not in the cited POST_EVIDENCE"
+  },
+  {
+   "segment": 1,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "proper_noun: labs is not in the cited POST_EVIDENCE"
+  },
+  {
+   "segment": 1,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "proper_noun: northwind is not in the cited POST_EVIDENCE"
+  },
+  {
+   "segment": 1,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "tech: devops is not in the cited POST_EVIDENCE"
+  },
+  {
+   "segment": 4,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "tech: git is not in the cited PROFILE_FACT"
+  }
+ ],
+ "company": {
+  "value": "Northwind Cloud Labs",
+  "evidence_quote": "Northwind Cloud Labs is hiring a Junior DevOps Engineer.",
+  "quote_verified": true
+ },
+ "position": {
+  "value": "Junior DevOps Engineer",
+  "evidence_quote": "Northwind Cloud Labs is hiring a Junior DevOps Engineer.",
+  "quote_verified": true
+ },
+ "apply_methods": [
+  {
+   "type": "EMAIL",
+   "value": "jobs@example.com",
+   "evidence_quote": "email your CV to jobs@example.com",
+   "confidence": "HIGH"
+  }
+ ],
+ "requirements": [
+  {
+   "text": "Familiarity with AWS, Terraform, Linux, and Git. Kubernetes is a plus.",
+   "evidence_quote": "Requirements: Familiarity with AWS, Terraform, Linux, and Git. Kubernetes is a plus.",
+   "quote_verified": true
+  }
+ ],
+ "skill_gaps": [
+  {
+   "skill": "Kubernetes",
+   "suggestion": "Consider taking a course or working on a personal project to gain experience with Kubernetes."
+  }
+ ],
+ "score": {
+  "status": "SCORED",
+  "score": 82,
+  "weights_used": {
+   "technical_match": 35,
+   "career_relevance": 25,
+   "learning_value": 20,
+   "source_quality": 10
+  },
+  "denominator": 90,
+  "notes": [],
+  "components": {
+   "technical_match": {
+    "score": 80,
+    "evidence": "The post requires skills that match Alex's projects and skills, such as AWS, Terraform, and Linux."
+   },
+   "career_relevance": {
+    "score": 90,
+    "evidence": "The role is a Junior DevOps Engineer, which aligns with Alex's interests and job preferences."
+   },
+   "learning_value": {
+    "score": 70,
+    "evidence": "The role offers learning opportunities in CI/CD pipelines and infrastructure management."
+   },
+   "source_quality": {
+    "score": 90,
+    "evidence": "The job post is clear and provides specific requirements and application instructions."
+   },
+   "timeliness": {
+    "score": null,
+    "evidence": "no date supplied"
+   }
+  }
+ },
+ "draft_status": "UNVERIFIED",
+ "draft": null,
+ "save_proposal": {
+  "company": "Northwind Cloud Labs",
+  "position": "Junior DevOps Engineer",
+  "date": "not provided",
+  "apply_method": "jobs@example.com",
+  "status": "DRAFTED"
+ },
+ "attempts": 2,
+ "draft_message": "Draft could not be verified. Showing analysis and skill gaps only."
+}

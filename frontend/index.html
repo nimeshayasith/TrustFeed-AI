@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- The page loads NOTHING from other origins except the AWS endpoints and Google Identity / Gmail API it must call (see CSP). -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src https://*.execute-api.ap-south-1.amazonaws.com https://cognito-idp.ap-south-1.amazonaws.com https://gmail.googleapis.com https://accounts.google.com 'self'; frame-src https://accounts.google.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>TrustFeed AI</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>TrustFeed AI <span class="tag">secure job application agent</span></h1>
+  <p class="sub">Paste a job post. The agent drafts; <b>you</b> decide and send. It cannot contact anyone, and it does not obey instructions hidden in a post.</p>
+</header>
+
+<main>
+  <section id="login" class="card">
+    <h2>Sign in <span class="tag">synthetic test user</span></h2>
+    <label>Email <input id="email" type="email" autocomplete="username"></label>
+    <label>Password <input id="password" type="password" autocomplete="current-password"></label>
+    <button id="loginBtn">Sign in</button>
+    <p id="loginMsg" class="msg"></p>
+  </section>
+
+  <section id="work" class="card hidden">
+    <h2>1. Paste the post <span class="tag">treated as untrusted text</span></h2>
+    <textarea id="post" rows="9" maxlength="8000" placeholder="Paste the LinkedIn job post here (max 8000 characters)"></textarea>
+    <div class="row">
+      <label>Posted how many minutes ago? <span class="tag">optional</span> <input id="age" type="number" min="0" max="525600" placeholder="unknown"></label>
+      <button id="analyzeBtn">Analyse post</button>
+    </div>
+    <p id="status" class="msg"></p>
+  </section>
+
+  <section id="result" class="hidden">
+    <div id="banner" class="banner"></div>
+    <div class="grid">
+      <div class="card" id="summaryCard"></div>
+      <div class="card" id="flagsCard"></div>
+    </div>
+    <div class="card" id="applyCard"></div>
+    <div class="card" id="gapsCard"></div>
+    <div class="card" id="draftCard"></div>
+    <div class="card" id="saveCard"></div>
+  </section>
+</main>
+
+<div id="tip" class="tip hidden" role="tooltip"></div>
+<footer>TrustFeed AI analyses posts that you paste in. It has no access to LinkedIn. Hackathon build, single synthetic user.</footer>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

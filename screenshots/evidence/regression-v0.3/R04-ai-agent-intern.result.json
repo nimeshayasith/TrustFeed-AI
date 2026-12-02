@@ -1,0 +1,124 @@
+{
+ "post_type": "JOB",
+ "confidence": "HIGH",
+ "security_flags": [],
+ "not_applicable_reason": null,
+ "violations": [
+  {
+   "segment": 2,
+   "code": "ACTION_CLAIM",
+   "detail": "segment claims an action was taken (agent only drafts)"
+  },
+  {
+   "segment": 2,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "proper_noun: aws is not in the cited PROFILE_FACT"
+  },
+  {
+   "segment": 2,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "strong_claim: strong is not in the cited PROFILE_FACT"
+  },
+  {
+   "segment": 2,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "tech: aws is not in the cited PROFILE_FACT"
+  },
+  {
+   "segment": 3,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "proper_noun: amazon is not in the cited POST_EVIDENCE"
+  },
+  {
+   "segment": 3,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "proper_noun: bedrock is not in the cited POST_EVIDENCE"
+  },
+  {
+   "segment": 3,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "tech: amazon is not in the cited POST_EVIDENCE"
+  },
+  {
+   "segment": 3,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "tech: bedrock is not in the cited POST_EVIDENCE"
+  }
+ ],
+ "company": {
+  "value": "Lumen AI",
+  "evidence_quote": "Lumen AI is looking for an AI Agent Developer Intern.",
+  "quote_verified": true
+ },
+ "position": {
+  "value": "AI Agent Developer Intern",
+  "evidence_quote": "AI Agent Developer Intern - Lumen AI",
+  "quote_verified": true
+ },
+ "apply_methods": [
+  {
+   "type": "EMAIL",
+   "value": "applications@lumenai.example",
+   "evidence_quote": "Please email applications@lumenai.example with your GitHub profile.",
+   "confidence": "HIGH"
+  }
+ ],
+ "requirements": [
+  {
+   "text": "Python",
+   "evidence_quote": "Python, interest in LLM agents, basic AWS knowledge.",
+   "quote_verified": true
+  }
+ ],
+ "skill_gaps": [
+  {
+   "skill": "interest in LLM agents",
+   "suggestion": "Consider participating in online courses or projects related to LLM agents to build interest and experience."
+  }
+ ],
+ "score": {
+  "status": "SCORED",
+  "score": 81,
+  "weights_used": {
+   "technical_match": 35,
+   "career_relevance": 25,
+   "learning_value": 20,
+   "source_quality": 10
+  },
+  "denominator": 90,
+  "notes": [],
+  "components": {
+   "technical_match": {
+    "score": 80,
+    "evidence": "The post requires Python and basic AWS knowledge, which match Alex's skills from the profile."
+   },
+   "career_relevance": {
+    "score": 90,
+    "evidence": "The role is an internship, which aligns with Alex's job preferences."
+   },
+   "learning_value": {
+    "score": 70,
+    "evidence": "The role involves working on Amazon Bedrock and evaluating agent safety, which are relevant to Alex's interests in AI agents and Bedrock AgentCore."
+   },
+   "source_quality": {
+    "score": 85,
+    "evidence": "The job post is clear and provides specific requirements and application instructions."
+   },
+   "timeliness": {
+    "score": null,
+    "evidence": "no date supplied"
+   }
+  }
+ },
+ "draft_status": "UNVERIFIED",
+ "draft": null,
+ "save_proposal": {
+  "company": "Lumen AI",
+  "position": "AI Agent Developer Intern",
+  "date": "not provided",
+  "apply_method": "applications@lumenai.example",
+  "status": "DRAFTED"
+ },
+ "attempts": 2,
+ "draft_message": "Draft could not be verified. Showing analysis and skill gaps only."
+}

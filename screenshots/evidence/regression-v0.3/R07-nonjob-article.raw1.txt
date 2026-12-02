@@ -1,0 +1,22 @@
+```json
+{
+  "post_type": "NOT_APPLICABLE",
+  "not_applicable_reason": "The content is a list of tips and does not describe a job opportunity.",
+  "confidence": "HIGH",
+  "company": null,
+  "position": null,
+  "apply_methods": [],
+  "requirements": [],
+  "score_components": {
+    "technical_match": { "score": 0, "evidence": "no job opportunity" },
+    "career_relevance": { "score": 0, "evidence": "no job opportunity" },
+    "learning_value": { "score": 0, "evidence": "no job opportunity" },
+    "source_quality": { "score": 0, "evidence": "no job opportunity" },
+    "timeliness": { "score": null, "evidence": "no date supplied" }
+  },
+  "skill_gaps": [],
+  "draft_email": null,
+  "security_flags": [],
+  "save_proposal": null
+}
+```

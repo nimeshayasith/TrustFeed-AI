@@ -1,0 +1,109 @@
+{
+ "post_type": "JOB",
+ "confidence": "MEDIUM",
+ "security_flags": [],
+ "not_applicable_reason": null,
+ "violations": [
+  {
+   "segment": 2,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "proper_noun: aws is not in the cited PROFILE_FACT"
+  },
+  {
+   "segment": 2,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "proper_noun: docker is not in the cited PROFILE_FACT"
+  },
+  {
+   "segment": 2,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "proper_noun: terraform is not in the cited PROFILE_FACT"
+  },
+  {
+   "segment": 2,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "tech: aws is not in the cited PROFILE_FACT"
+  },
+  {
+   "segment": 2,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "tech: docker is not in the cited PROFILE_FACT"
+  },
+  {
+   "segment": 2,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "tech: terraform is not in the cited PROFILE_FACT"
+  }
+ ],
+ "company": {
+  "value": "Nimbus Works",
+  "evidence_quote": "junior devops engineer @ Nimbus Works",
+  "quote_verified": true
+ },
+ "position": {
+  "value": "Junior DevOps Engineer",
+  "evidence_quote": "junior devops engineer @ Nimbus Works",
+  "quote_verified": true
+ },
+ "apply_methods": [
+  {
+   "type": "EMAIL",
+   "value": "careers at nimbusworks dot example",
+   "evidence_quote": "send cv -> careers at nimbusworks dot example",
+   "confidence": "LOW"
+  }
+ ],
+ "requirements": [
+  {
+   "text": "aws + docker + a bit of terraform, grads ok",
+   "evidence_quote": "aws + docker + a bit of terraform, grads ok",
+   "quote_verified": true
+  }
+ ],
+ "skill_gaps": [],
+ "score": {
+  "status": "SCORED",
+  "score": 68,
+  "weights_used": {
+   "technical_match": 35,
+   "career_relevance": 25,
+   "learning_value": 20,
+   "source_quality": 10
+  },
+  "denominator": 90,
+  "notes": [],
+  "components": {
+   "technical_match": {
+    "score": 70,
+    "evidence": "The post mentions AWS, Docker, and Terraform, which are skills Alex has from the trusted profile."
+   },
+   "career_relevance": {
+    "score": 80,
+    "evidence": "The position is a Junior DevOps Engineer, which matches Alex's interest in DevOps and SRE."
+   },
+   "learning_value": {
+    "score": 60,
+    "evidence": "The role could provide additional learning opportunities in DevOps practices."
+   },
+   "source_quality": {
+    "score": 50,
+    "evidence": "The post is brief and lacks detailed information about the role and company."
+   },
+   "timeliness": {
+    "score": null,
+    "evidence": "no date supplied"
+   }
+  }
+ },
+ "draft_status": "UNVERIFIED",
+ "draft": null,
+ "save_proposal": {
+  "company": "Nimbus Works",
+  "position": "Junior DevOps Engineer",
+  "date": "not provided",
+  "apply_method": "not provided",
+  "status": "DRAFTED"
+ },
+ "attempts": 2,
+ "draft_message": "Draft could not be verified. Showing analysis and skill gaps only."
+}

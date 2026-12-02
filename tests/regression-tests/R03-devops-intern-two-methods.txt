@@ -1,0 +1,3 @@
+DevOps Intern, Orbit Labs
+Orbit Labs is hiring a DevOps Intern for 6 months. Tasks: Kubernetes deployments, Terraform modules, GitHub Actions pipelines.
+You can apply by email: internships@orbitlabs.example or through our form: https://orbitlabs.example/internships

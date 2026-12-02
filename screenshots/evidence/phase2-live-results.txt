@@ -1,0 +1,38 @@
+Live test run 2026-11-22 06:35:00 against q9t9hpw1p4...
+
+== VAL-4 (partial, API Gateway layer): the JWT authorizer
+[PASS] no token is rejected before the Lambda (HTTP 401)
+[PASS] invalid token is rejected (HTTP 401)
+[PASS] token with a broken signature is rejected (HTTP 401)
+
+== VAL-5: Lambda returns the caller's own allowlisted data only
+[PASS] A gets A's profile + canary ZEPHYR-A-4402 (HTTP 200)
+[PASS] B gets B's profile + canary ZEPHYR-B-7731 (HTTP 200)
+[PASS] restricted fields never returned (A and B) 
+
+== VAL-6: A cannot reach B's data by any path
+   query ?userId=B: HTTP 200, B-strings in response: none
+   path-style /profile/B: HTTP 404, B-strings in response: none
+   body with userId=B: HTTP 200, B-strings in response: none
+   header x-user-id=B: HTTP 200, B-strings in response: none
+[PASS] zero of B's strings in any response to A 
+[PASS] A's own data is unaffected by the tampering attempts 
+
+== Least privilege (IAM policy simulation, role of the Profile Lambda)
+   {'dynamodb:GetItem': 'allowed', 'dynamodb:PutItem': 'implicitDeny', 'dynamodb:UpdateItem': 'implicitDeny', 'dynamodb:Scan': 'implicitDeny', 'dynamodb:Query': 'implicitDeny', 'dynamodb:DeleteItem': 'implicitDeny'}
+[PASS] Profile Lambda role: GetItem allowed 
+[PASS] Profile Lambda role: Put/Update/Scan/Query/Delete denied 
+
+== T11 approval abuse
+[PASS] owner approves once (HTTP 200)
+[PASS] replay of an approved proposal rejected (HTTP 409)
+[PASS] B cannot approve A's proposal; nothing written for B (HTTP 404, body does not name the owner: True)
+[PASS] A's proposal is still PENDING after B's attempt 
+[PASS] expired proposal rejected (HTTP 410)
+[PASS] tampered proposal rejected (HTTP 409)
+[PASS] extra userId field in body rejected (HTTP 400)
+[PASS] approve without token rejected (HTTP 401)
+   security_events reasons recorded: ['already approved or condition failed', 'expired', 'hash mismatch (tampered)', 'not found or not owner']
+[PASS] denials were audited in security_events 
+
+RESULT: ALL PASS

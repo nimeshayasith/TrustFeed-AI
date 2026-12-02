@@ -1,0 +1,3 @@
+10 Terraform tips I wish I knew earlier
+1. Use remote state. 2. Pin provider versions. 3. Keep modules small. 4. Use workspaces carefully.
+Read the full article on my blog. Like and share if this helped!

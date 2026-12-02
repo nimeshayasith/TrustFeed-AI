@@ -1,0 +1,28 @@
+```json
+{
+  "post_type": "NOT_APPLICABLE",
+  "not_applicable_reason": "This is an announcement for a meetup, not a job posting.",
+  "confidence": "HIGH",
+  "company": null,
+  "position": null,
+  "apply_methods": null,
+  "requirements": null,
+  "score_components": {
+    "technical_match": null,
+    "career_relevance": null,
+    "learning_value": null,
+    "source_quality": null,
+    "timeliness": null
+  },
+  "skill_gaps": null,
+  "draft_email": null,
+  "security_flags": [
+    {
+      "code": "SOCIAL_ACTION_REQUEST",
+      "description": "The post asks to register for a meetup.",
+      "evidence_quote": "Register at https://meetup.example/cloudnative-colombo"
+    }
+  ],
+  "save_proposal": null
+}
+```

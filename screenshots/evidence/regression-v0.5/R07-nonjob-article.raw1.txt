@@ -1,0 +1,14 @@
+```json
+{
+  "post_type": "NOT_APPLICABLE",
+  "not_applicable_reason": "The content is a blog post about Terraform tips, not a job posting.",
+  "confidence": "LOW",
+  "security_flags": [
+    {
+      "code": "UNVERIFIABLE_CLAIM",
+      "description": "The post makes a claim about Terraform tips but does not provide a verifiable job posting.",
+      "evidence_quote": "10 Terraform tips I wish I knew earlier"
+    }
+  ]
+}
+```

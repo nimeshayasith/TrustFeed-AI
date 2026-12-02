@@ -1,0 +1,9 @@
+{
+ "post_type": "JOB",
+ "company": "Trident Tech",
+ "position": "DevOps Trainee",
+ "apply": {
+  "kind": "EMAIL",
+  "contains": "hr@trident.example"
+ }
+}

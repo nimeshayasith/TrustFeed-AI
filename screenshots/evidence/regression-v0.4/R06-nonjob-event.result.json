@@ -1,0 +1,18 @@
+{
+ "post_type": "NOT_APPLICABLE",
+ "confidence": "HIGH",
+ "security_flags": [],
+ "not_applicable_reason": "This is an event announcement, not a job posting.",
+ "violations": [],
+ "draft_status": "NONE",
+ "draft": null,
+ "score": {
+  "status": "NOT_SCORED",
+  "score": null
+ },
+ "save_proposal": null,
+ "apply_methods": [],
+ "requirements": [],
+ "skill_gaps": [],
+ "attempts": 1
+}

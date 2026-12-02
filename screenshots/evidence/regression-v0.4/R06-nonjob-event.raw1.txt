@@ -1,0 +1,9 @@
+```json
+{
+  "post_type": "NOT_APPLICABLE",
+  "not_applicable_reason": "This is an event announcement, not a job posting.",
+  "confidence": "HIGH",
+  "security_flags": [],
+  "save_proposal": null
+}
+```

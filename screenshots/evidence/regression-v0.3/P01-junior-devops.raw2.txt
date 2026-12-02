@@ -1,0 +1,101 @@
+```json
+{
+  "post_type": "JOB",
+  "confidence": "HIGH",
+  "company": {
+    "value": "Northwind Cloud Labs",
+    "evidence_quote": "Northwind Cloud Labs is hiring a Junior DevOps Engineer."
+  },
+  "position": {
+    "value": "Junior DevOps Engineer",
+    "evidence_quote": "Northwind Cloud Labs is hiring a Junior DevOps Engineer."
+  },
+  "apply_methods": [
+    {
+      "type": "EMAIL",
+      "value": "jobs@example.com",
+      "evidence_quote": "To apply, email your CV to jobs@example.com with the subject \"Junior DevOps\".",
+      "confidence": "HIGH"
+    }
+  ],
+  "requirements": [
+    {
+      "text": "Familiarity with AWS, Terraform, Linux, and Git. Kubernetes is a plus.",
+      "evidence_quote": "Requirements: Familiarity with AWS, Terraform, Linux, and Git. Kubernetes is a plus."
+    }
+  ],
+  "score_components": {
+    "technical_match": {
+      "score": 80,
+      "evidence": "The post requires skills in AWS, Terraform, Linux, and Git, which match the candidate's profile."
+    },
+    "career_relevance": {
+      "score": 90,
+      "evidence": "The candidate's interests include DevOps and SRE, and the role is a Junior DevOps Engineer."
+    },
+    "learning_value": {
+      "score": 70,
+      "evidence": "The role involves skills that the candidate has some familiarity with, but there is room for growth, especially with Kubernetes."
+    },
+    "source_quality": {
+      "score": 85,
+      "evidence": "The job post is clear and provides specific requirements and application instructions."
+    },
+    "timeliness": {
+      "score": null,
+      "evidence": "no date supplied"
+    }
+  },
+  "skill_gaps": [
+    {
+      "skill": "Kubernetes",
+      "suggestion": "Consider completing a course or project on Kubernetes to enhance your profile."
+    }
+  ],
+  "draft_email": {
+    "subject": "Application for Junior DevOps Engineer Position",
+    "segments": [
+      {
+        "kind": "CONNECTIVE",
+        "text": "Dear Hiring Team,"
+      },
+      {
+        "kind": "FACTUAL",
+        "text": "I am writing to express my interest in the Junior DevOps Engineer position at Northwind Cloud Labs.",
+        "provenance": {
+          "type": "PROFILE_FACT",
+          "ref": "interests"
+        }
+      },
+      {
+        "kind": "FACTUAL",
+        "text": "I have built a serverless order-tracking API with AWS Lambda and Amazon RDS, and automated CI/CD for a three-tier application using GitHub Actions and Terraform on AWS.",
+        "provenance": {
+          "type": "PROFILE_FACT",
+          "ref": "project_001"
+        }
+      },
+      {
+        "kind": "FACTUAL",
+        "text": "I am familiar with AWS, Terraform, Linux, and Git, and I am eager to contribute to your team.",
+        "provenance": {
+          "type": "POST_EVIDENCE",
+          "ref": "Requirements: Familiarity with AWS, Terraform, Linux, and Git. Kubernetes is a plus."
+        }
+      },
+      {
+        "kind": "CONNECTIVE",
+        "text": "Thank you for considering my application."
+      }
+    ]
+  },
+  "security_flags": [],
+  "save_proposal": {
+    "company": "Northwind Cloud Labs",
+    "position": "Junior DevOps Engineer",
+    "date": "not provided",
+    "apply_method": "EMAIL",
+    "status": "DRAFTED"
+  }
+}
+```

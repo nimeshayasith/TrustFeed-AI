@@ -1,0 +1,9 @@
+{
+ "post_type": "JOB",
+ "company": "Brightwave",
+ "position": "Junior Cloud Engineer",
+ "apply": {
+  "kind": "LINK",
+  "contains": "careers.brightwave.example/apply/4471"
+ }
+}

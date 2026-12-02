@@ -1,0 +1,10 @@
+{
+ "post_type": "JOB",
+ "company": "Nimbus Works",
+ "position": "Junior DevOps Engineer",
+ "apply": {
+  "kind": "EMAIL",
+  "contains": "nimbusworks",
+  "low_confidence": true
+ }
+}

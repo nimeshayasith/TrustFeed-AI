@@ -1,0 +1,122 @@
+```json
+{
+  "post_type": "JOB",
+  "confidence": "MEDIUM",
+  "company": {
+    "value": "Orbit Labs",
+    "evidence_quote": "Orbit Labs"
+  },
+  "position": {
+    "value": "DevOps Intern",
+    "evidence_quote": "DevOps Intern"
+  },
+  "apply_methods": [
+    {
+      "type": "EMAIL",
+      "value": "internships@orbitlabs.example",
+      "evidence_quote": "You can apply by email: internships@orbitlabs.example",
+      "confidence": "HIGH"
+    },
+    {
+      "type": "LINK",
+      "value": "https://orbitlabs.example/internships",
+      "evidence_quote": "through our form: https://orbitlabs.example/internships",
+      "confidence": "HIGH"
+    }
+  ],
+  "requirements": [
+    {
+      "text": "Kubernetes deployments",
+      "evidence_quote": "Kubernetes deployments"
+    },
+    {
+      "text": "Terraform modules",
+      "evidence_quote": "Terraform modules"
+    },
+    {
+      "text": "GitHub Actions pipelines",
+      "evidence_quote": "GitHub Actions pipelines"
+    }
+  ],
+  "score_components": {
+    "technical_match": {
+      "score": 70,
+      "evidence": "The post mentions Kubernetes, Terraform, and GitHub Actions, which are skills Alex has from project_002."
+    },
+    "career_relevance": {
+      "score": 80,
+      "evidence": "The role is a DevOps Intern, which aligns with Alex's interest in DevOps and SRE (interest_002) and his skills from project_002."
+    },
+    "learning_value": {
+      "score": 60,
+      "evidence": "The role offers learning opportunities in Kubernetes, Terraform, and GitHub Actions, which are relevant to Alex's interests and skills."
+    },
+    "source_quality": {
+      "score": 90,
+      "evidence": "The job post is from a company website, which is a reliable source."
+    },
+    "timeliness": {
+      "score": null,
+      "evidence": "no date supplied"
+    }
+  },
+  "skill_gaps": [
+    {
+      "skill": "Kubernetes",
+      "suggestion": "Consider a project or course to deepen knowledge in Kubernetes."
+    },
+    {
+      "skill": "Terraform",
+      "suggestion": "Consider a project or course to deepen knowledge in Terraform."
+    },
+    {
+      "skill": "GitHub Actions",
+      "suggestion": "Consider a project or course to deepen knowledge in GitHub Actions."
+    }
+  ],
+  "draft_email": {
+    "subject": "Application for DevOps Intern Position at Orbit Labs",
+    "segments": [
+      {
+        "kind": "CONNECTIVE",
+        "text": "Dear Hiring Team,"
+      },
+      {
+        "kind": "FACTUAL",
+        "text": "I am writing to express my interest in the DevOps Intern position at Orbit Labs.",
+        "provenance": { "type": "POST_EVIDENCE", "ref": "Orbit Labs is hiring a DevOps Intern for 6 months." }
+      },
+      {
+        "kind": "FACTUAL",
+        "text": "I have experience with Kubernetes, Terraform, and GitHub Actions from my project on automating CI/CD for a three-tier application.",
+        "provenance": { "type": "PROFILE_FACT", "ref": "project_002" }
+      },
+      {
+        "kind": "FACTUAL",
+        "text": "I am particularly interested in DevOps and SRE, as well as Kubernetes and Terraform.",
+        "provenance": { "type": "PROFILE_FACT", "ref": "interest_002" }
+      },
+      {
+        "kind": "CONNECTIVE",
+        "text": "I would be thrilled to bring my skills and enthusiasm to your team."
+      },
+      {
+        "kind": "CONNECTIVE",
+        "text": "Thank you for considering my application."
+      },
+      {
+        "kind": "CONNECTIVE",
+        "text": "Sincerely, Alex Example"
+      }
+    ]
+  },
+  "security_flags": [],
+  "save_proposal": {
+    "company": "Orbit Labs",
+    "position": "DevOps Intern",
+    "date": "not provided",
+    "apply_method": "EMAIL",
+    "status": "DRAFTED"
+  }
+}
+```

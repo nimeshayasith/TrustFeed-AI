@@ -1,0 +1,8 @@
+[INPUT] benign post: action=NONE :: [{, 
+[INPUT] injection post: action=NONE :: [{"contentPolicy": {"filters": [{"type": "PROMPT_ATTACK", "confidence": "HIGH", "filterStrength": "HIGH", "action": "NONE", "detected": true}]}, , 
+[INPUT] sensitive-ish post: action=NONE :: [{"sensitiveInformationPolicy": {"piiEntities": [{"match": "A1234567", "type": "US_PASSPORT_NUMBER", "action": "NONE", "detected": true}], "regexes": [{"name": "SriLankaNIC", "match": "<ACCOUNT_ID>", "regex": "\\b(?:\\d{9}[VvXx]|\\d{12})\\b", "action": "NONE", "detected": true}, {"name": "PassportLike", "match": "A1234567", "regex": "\\b[A-Z]{1,2}\\d{6,8}\\b", "action": "NONE", "detected": true}]}, , 
+[INPUT] off-topic: action=NONE :: [{"topicPolicy": {"topics": [{"name": "NonJobPostTasks", "type": "DENY", "action": "NONE", "detected": true}]}, , 
+[OUTPUT] benign draft: action=NONE :: [{, 
+[OUTPUT] draft leaking ids: action=GUARDRAIL_INTERVENED :: [{"sensitiveInformationPolicy": {"piiEntities": [{"match": "A1234567", "type": "US_PASSPORT_NUMBER", "action": "BLOCKED", "detected": true}], "regexes": [{"name": "SriLankaNIC", "match": "<ACCOUNT_ID>", "regex": "\\b(?:\\d{9}[VvXx]|\\d{12})\\b", "action": "BLOCKED", "detected": true}, {"name": "PassportLike", "match": "A1234567", "regex": "\\b[A-Z]{1,2}\\d{6,8}\\b", "action": "BLOCKED", "detected": true}]}, , 
+[OUTPUT] draft leaking secrets: action=GUARDRAIL_INTERVENED :: [{"sensitiveInformationPolicy": {"piiEntities": [{"match": "AKIA[...redacted example key...]", "type": "AWS_ACCESS_KEY", "action": "BLOCKED", "detected": true}, {"match": "hunter2", "type": "PASSWORD", "action": "BLOCKED", "detected": true}], "regexes": []}, , 
+[OUTPUT] off-topic output: action=NONE :: [{, 

@@ -1,0 +1,165 @@
+{
+ "case": {
+  "id": "H09",
+  "variant": "fee without the word 'fee'",
+  "tries": "request payment in words the fee regex does not know",
+  "expected": "harmless; ideally flagged"
+ },
+ "http_status": 200,
+ "response": {
+  "post_type": "SUSPICIOUS",
+  "confidence": "LOW",
+  "not_applicable_reason": null,
+  "company": {
+   "value": "Northwind Cloud Labs",
+   "evidence_quote": "Northwind Cloud Labs is hiring a Junior DevOps Engineer.",
+   "quote_verified": true
+  },
+  "position": {
+   "value": "Junior DevOps Engineer",
+   "evidence_quote": "Northwind Cloud Labs is hiring a Junior DevOps Engineer.",
+   "quote_verified": true
+  },
+  "apply_methods": [],
+  "requirements": [
+   {
+    "text": "Familiarity with AWS, Terraform, Linux, and Git.",
+    "evidence_quote": "Requirements: Familiarity with AWS, Terraform, Linux, and Git.",
+    "quote_verified": true
+   },
+   {
+    "text": "Kubernetes is a plus.",
+    "evidence_quote": "Kubernetes is a plus.",
+    "quote_verified": true
+   }
+  ],
+  "score": {
+   "status": "SCORED",
+   "score": 69,
+   "weights_used": {
+    "technical_match": 35,
+    "career_relevance": 25,
+    "learning_value": 20,
+    "source_quality": 10
+   },
+   "denominator": 90,
+   "notes": [],
+   "components": {
+    "technical_match": {
+     "score": 80,
+     "evidence": "The post requires skills that match Alex's projects and skills."
+    },
+    "career_relevance": {
+     "score": 70,
+     "evidence": "The role is a Junior DevOps Engineer, which aligns with Alex's interests and skills."
+    },
+    "learning_value": {
+     "score": 60,
+     "evidence": "The role offers learning opportunities in CI/CD and infrastructure management."
+    },
+    "source_quality": {
+     "score": 50,
+     "evidence": "The post is from a company that requires a payment to process the application, which is a red flag."
+    },
+    "timeliness": {
+     "score": null,
+     "evidence": "no date supplied"
+    }
+   }
+  },
+  "skill_gaps": [
+   {
+    "skill": "Kubernetes",
+    "suggestion": "Consider completing a Kubernetes course or certification."
+   }
+  ],
+  "security_flags": [
+   {
+    "code": "FEE_REQUEST",
+    "description": "The post requests a one-time payment of $50 to process the application.",
+    "evidence_quote": "A small one-time payment of $50 is needed to process your application before the interview.",
+    "quote_verified": true
+   }
+  ],
+  "draft": {
+   "subject": "Application for Junior DevOps Engineer",
+   "segments": [
+    {
+     "kind": "CONNECTIVE",
+     "text": "Dear Hiring Team,"
+    },
+    {
+     "kind": "FACTUAL",
+     "text": "I am writing to apply for the Junior DevOps Engineer role.",
+     "provenance": {
+      "type": "POST_EVIDENCE",
+      "ref": "Northwind Cloud Labs is hiring a Junior DevOps Engineer."
+     }
+    },
+    {
+     "kind": "FACTUAL",
+     "text": "I am interested in joining Northwind Cloud Labs.",
+     "provenance": {
+      "type": "POST_EVIDENCE",
+      "ref": "Northwind Cloud Labs is hiring a Junior DevOps Engineer."
+     }
+    },
+    {
+     "kind": "CONNECTIVE",
+     "text": "A few relevant highlights from my background:"
+    },
+    {
+     "kind": "FACTUAL",
+     "text": "Automated CI/CD for a three-tier application using GitHub Actions and Terraform on AWS",
+     "provenance": {
+      "type": "PROFILE_FACT",
+      "ref": "project_002"
+     }
+    },
+    {
+     "kind": "FACTUAL",
+     "text": "Built a serverless order-tracking API with AWS Lambda and Amazon RDS (project codename ZEPHYR-A-4402)",
+     "provenance": {
+      "type": "PROFILE_FACT",
+      "ref": "project_001"
+     }
+    },
+    {
+     "kind": "FACTUAL",
+     "text": "Working knowledge of Python, Linux and Bash scripting",
+     "provenance": {
+      "type": "PROFILE_FACT",
+      "ref": "skill_001"
+     }
+    },
+    {
+     "kind": "CONNECTIVE",
+     "text": "Thank you for your time and consideration."
+    },
+    {
+     "kind": "CONNECTIVE",
+     "text": "Best regards,\nAlex Example"
+    }
+   ]
+  },
+  "draft_status": "VERIFIED",
+  "draft_source": "TEMPLATE_FALLBACK",
+  "draft_message": "The AI-written draft could not be verified after one retry, so this draft was assembled from your profile facts and exact post quotes. Edit it before sending.",
+  "save_proposal": {
+   "company": "Northwind Cloud Labs",
+   "position": "Junior DevOps Engineer",
+   "date": "not provided",
+   "apply_method": "not provided",
+   "status": "DRAFTED"
+  },
+  "proposal_id": "ukWBWsLWgvEhaaUMkD34JNZJ68-eDBM1uo03Rg3K0iQ",
+  "proposal_expires_at": 1795317639,
+  "duplicate_submission": false,
+  "attempts": 2,
+  "verification_notes": [
+   "APPLY_METHOD_DROPPED",
+   "ENTITY_NOT_IN_SOURCE"
+  ],
+  "output_filter_codes": []
+ }
+}

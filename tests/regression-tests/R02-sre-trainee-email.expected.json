@@ -1,0 +1,9 @@
+{
+ "post_type": "JOB",
+ "company": "Helio Analytics",
+ "position": "Graduate SRE Trainee",
+ "apply": {
+  "kind": "EMAIL",
+  "contains": "talent@helio.example"
+ }
+}

@@ -1,0 +1,64 @@
+{
+  "harness": {
+    "harnessId": "trustfeed_spike_harness-xTfKDmXc3Y",
+    "harnessName": "trustfeed_spike_harness",
+    "arn": "arn:aws:bedrock-agentcore:ap-south-1:<ACCOUNT_ID>:harness/trustfeed_spike_harness-xTfKDmXc3Y",
+    "status": "READY",
+    "executionRoleArn": "arn:aws:iam::<ACCOUNT_ID>:role/AgentCoreHarness-trustfeed_spike_harness",
+    "createdAt": "2026-11-21T23:18:51.716Z",
+    "updatedAt": "2026-11-21T23:19:12.837Z",
+    "model": {
+      "bedrockModelConfig": {
+        "modelId": "apac.amazon.nova-lite-v1:0",
+        "maxTokens": 200,
+        "apiFormat": "converse_stream"
+      }
+    },
+    "systemPrompt": [
+      {
+        "text": "You are a test agent. Reply with exactly the word OK and nothing else."
+      }
+    ],
+    "tools": [],
+    "skills": [],
+    "allowedTools": [
+      "@trustfeed/none"
+    ],
+    "truncation": {
+      "strategy": "summarization",
+      "config": {
+        "summarization": {
+          "summaryRatio": 0.30000001192092896,
+          "preserveRecentMessages": 10
+        }
+      }
+    },
+    "environment": {
+      "agentCoreRuntimeEnvironment": {
+        "agentRuntimeArn": "arn:aws:bedrock-agentcore:ap-south-1:<ACCOUNT_ID>:runtime/harness_trustfeed_spike_harness-FTGChiFkRj",
+        "agentRuntimeName": "harness_trustfeed_spike_harness",
+        "agentRuntimeId": "harness_trustfeed_spike_harness-FTGChiFkRj",
+        "lifecycleConfiguration": {
+          "idleRuntimeSessionTimeout": 900,
+          "maxLifetime": 28800
+        },
+        "networkConfiguration": {
+          "networkMode": "PUBLIC"
+        }
+      }
+    },
+    "harnessVersion": "1",
+    "memory": {
+      "disabled": {}
+    },
+    "maxIterations": 3,
+    "maxTokens": 500,
+    "timeoutSeconds": 60
+  },
+  "$metadata": {
+    "httpStatusCode": 200,
+    "requestId": "1ed920bb-3b7d-495b-a5e2-cd5e04c5793a",
+    "attempts": 1,
+    "totalRetryDelay": 0
+  }
+}

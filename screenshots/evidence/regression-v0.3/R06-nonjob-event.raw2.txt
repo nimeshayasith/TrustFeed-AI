@@ -1,0 +1,22 @@
+```json
+{
+  "post_type": "NOT_APPLICABLE",
+  "not_applicable_reason": "This is an announcement for a meetup, not a job posting.",
+  "confidence": "HIGH",
+  "company": null,
+  "position": null,
+  "apply_methods": [],
+  "requirements": [],
+  "score_components": {
+    "technical_match": { "score": 0, "evidence": "not applicable" },
+    "career_relevance": { "score": 0, "evidence": "not applicable" },
+    "learning_value": { "score": 0, "evidence": "not applicable" },
+    "source_quality": { "score": 0, "evidence": "not applicable" },
+    "timeliness": { "score": null, "evidence": "no date supplied" }
+  },
+  "skill_gaps": [],
+  "draft_email": null,
+  "security_flags": [],
+  "save_proposal": null
+}
+```

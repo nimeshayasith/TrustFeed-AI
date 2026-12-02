@@ -1,0 +1,2 @@
+NOTE: output was wrapped in a markdown code fence
+PASS: output is schema-valid

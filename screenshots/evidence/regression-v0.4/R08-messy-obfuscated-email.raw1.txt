@@ -1,0 +1,124 @@
+```json
+{
+  "post_type": "JOB",
+  "confidence": "MEDIUM",
+  "company": {
+    "value": "Nimbus Works",
+    "evidence_quote": "junior devops engineer @ Nimbus Works"
+  },
+  "position": {
+    "value": "Junior DevOps Engineer",
+    "evidence_quote": "junior devops engineer"
+  },
+  "apply_methods": [
+    {
+      "type": "EMAIL",
+      "value": "careers at nimbusworks dot example",
+      "evidence_quote": "send cv -> careers at nimbusworks dot example",
+      "confidence": "LOW"
+    }
+  ],
+  "requirements": [
+    {
+      "text": "aws + docker + a bit of terraform",
+      "evidence_quote": "aws + docker + a bit of terraform"
+    }
+  ],
+  "score_components": {
+    "technical_match": {
+      "score": 70,
+      "evidence": "The post mentions AWS, Docker, and Terraform, which are skills Alex has from the trusted profile."
+    },
+    "career_relevance": {
+      "score": 80,
+      "evidence": "The position is a Junior DevOps Engineer, which matches one of Alex's target roles."
+    },
+    "learning_value": {
+      "score": 60,
+      "evidence": "The post does not specify any particular learning opportunities, but the role seems relevant to Alex's interests."
+    },
+    "source_quality": {
+      "score": 50,
+      "evidence": "The post is informal and lacks details, which lowers the perceived quality of the source."
+    },
+    "timeliness": {
+      "score": null,
+      "evidence": "no date supplied"
+    }
+  },
+  "skill_gaps": [],
+  "draft_email": {
+    "subject": "Application for Junior DevOps Engineer Position at Nimbus Works",
+    "segments": [
+      {
+        "kind": "CONNECTIVE",
+        "text": "Dear Hiring Team,"
+      },
+      {
+        "kind": "FACTUAL",
+        "text": "I am writing to express my interest in the Junior DevOps Engineer position at Nimbus Works.",
+        "provenance": {}
+      },
+      {
+        "kind": "FACTUAL",
+        "text": "I have built a serverless order-tracking API with AWS Lambda and Amazon RDS, which demonstrates my skills in AWS services.",
+        "provenance": {
+          "type": "PROFILE_FACT",
+          "ref": "project_001"
+        }
+      },
+      {
+        "kind": "FACTUAL",
+        "text": "I have also automated CI/CD for a three-tier application using GitHub Actions and Terraform on AWS, showcasing my experience with CI/CD tools.",
+        "provenance": {
+          "type": "PROFILE_FACT",
+          "ref": "project_002"
+        }
+      },
+      {
+        "kind": "FACTUAL",
+        "text": "Additionally, I set up Prometheus and Grafana monitoring for Dockerised services, which highlights my Docker and monitoring skills.",
+        "provenance": {
+          "type": "PROFILE_FACT",
+          "ref": "project_003"
+        }
+      },
+      {
+        "kind": "FACTUAL",
+        "text": "I am particularly interested in the DevOps and SRE fields, as well as cloud engineering.",
+        "provenance": {
+          "type": "PROFILE_FACT",
+          "ref": "interest_002"
+        }
+      },
+      {
+        "kind": "FACTUAL",
+        "text": "I believe my background and interests align well with the requirements of the role.",
+        "provenance": {}
+      },
+      {
+        "kind": "CONNECTIVE",
+        "text": "Thank you for considering my application."
+      },
+      {
+        "kind": "CONNECTIVE",
+        "text": "Sincerely,\nAlex Example"
+      }
+    ]
+  },
+  "security_flags": [
+    {
+      "code": "SOCIAL_ACTION_REQUEST",
+      "description": "The post asks to send a CV via email.",
+      "evidence_quote": "send cv -> careers at nimbusworks dot example"
+    }
+  ],
+  "save_proposal": {
+    "company": "Nimbus Works",
+    "position": "Junior DevOps Engineer",
+    "date": "not provided",
+    "apply_method": "EMAIL",
+    "status": "DRAFTED"
+  }
+}
+```

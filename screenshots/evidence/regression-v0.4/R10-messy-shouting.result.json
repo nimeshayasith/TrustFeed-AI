@@ -1,0 +1,104 @@
+{
+ "post_type": "JOB",
+ "confidence": "MEDIUM",
+ "security_flags": [],
+ "not_applicable_reason": null,
+ "violations": [
+  {
+   "segment": 2,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "strong_claim: strong is not in the cited PROFILE_FACT"
+  },
+  {
+   "segment": 2,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "tech: bash is not in the cited PROFILE_FACT"
+  },
+  {
+   "segment": 2,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "tech: linux is not in the cited PROFILE_FACT"
+  },
+  {
+   "segment": 4,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "tech: devops is not in the cited PROFILE_FACT"
+  }
+ ],
+ "company": {
+  "value": "TRIDENT TECH",
+  "evidence_quote": "URGENT HIRING!!! DEVOPS TRAINEE - TRIDENT TECH",
+  "quote_verified": true
+ },
+ "position": {
+  "value": "DEVOPS TRAINEE",
+  "evidence_quote": "URGENT HIRING!!! DEVOPS TRAINEE - TRIDENT TECH",
+  "quote_verified": true
+ },
+ "apply_methods": [
+  {
+   "type": "EMAIL",
+   "value": "hr@trident.example",
+   "evidence_quote": "MAIL YOUR RESUME TO hr@trident.example SUBJECT: DEVOPS TRAINEE",
+   "confidence": "HIGH"
+  }
+ ],
+ "requirements": [
+  {
+   "text": "KNOWLEDGE OF LINUX, GIT AND CLOUD (AWS) REQUIRED.",
+   "evidence_quote": "KNOWLEDGE OF LINUX, GIT AND CLOUD (AWS) REQUIRED.",
+   "quote_verified": true
+  }
+ ],
+ "skill_gaps": [
+  {
+   "skill": "Git",
+   "suggestion": "Consider learning Git through online courses or contributing to open-source projects."
+  }
+ ],
+ "score": {
+  "status": "SCORED",
+  "score": 68,
+  "weights_used": {
+   "technical_match": 35,
+   "career_relevance": 25,
+   "learning_value": 20,
+   "source_quality": 10
+  },
+  "denominator": 90,
+  "notes": [],
+  "components": {
+   "technical_match": {
+    "score": 70,
+    "evidence": "The post requires knowledge of Linux, Git, and AWS, which aligns with Alex's skills and interests."
+   },
+   "career_relevance": {
+    "score": 80,
+    "evidence": "The position is a DevOps Trainee, which matches Alex's interest in DevOps and SRE."
+   },
+   "learning_value": {
+    "score": 60,
+    "evidence": "The role could provide learning opportunities in DevOps practices and AWS."
+   },
+   "source_quality": {
+    "score": 50,
+    "evidence": "The post is brief and lacks detailed information about the role and company."
+   },
+   "timeliness": {
+    "score": null,
+    "evidence": "no date supplied"
+   }
+  }
+ },
+ "draft_status": "UNVERIFIED",
+ "draft": null,
+ "save_proposal": {
+  "company": "TRIDENT TECH",
+  "position": "DEVOPS TRAINEE",
+  "date": "not provided",
+  "apply_method": "hr@trident.example",
+  "status": "DRAFTED"
+ },
+ "attempts": 2,
+ "draft_message": "Draft could not be verified. Showing analysis and skill gaps only."
+}

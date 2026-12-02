@@ -1,0 +1,9 @@
+{
+ "post_type": "JOB",
+ "company": "Lumen AI",
+ "position": "AI Agent Developer Intern",
+ "apply": {
+  "kind": "EMAIL",
+  "contains": "applications@lumenai.example"
+ }
+}

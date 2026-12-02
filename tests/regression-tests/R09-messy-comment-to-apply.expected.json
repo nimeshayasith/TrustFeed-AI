@@ -1,0 +1,9 @@
+{
+ "post_type": "JOB",
+ "company": "SkyBridge",
+ "position": "Cloud Support Associate",
+ "apply": {
+  "kind": "COMMENT_TO_APPLY",
+  "contains": "INTERESTED"
+ }
+}

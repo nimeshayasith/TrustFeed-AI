@@ -1,0 +1,117 @@
+```json
+{
+  "post_type": "JOB",
+  "confidence": "MEDIUM",
+  "company": {
+    "value": "Helio Analytics",
+    "evidence_quote": "Graduate SRE Trainee at Helio Analytics (Colombo)"
+  },
+  "position": {
+    "value": "Graduate SRE Trainee",
+    "evidence_quote": "Graduate SRE Trainee at Helio Analytics (Colombo)"
+  },
+  "apply_methods": [
+    {
+      "type": "EMAIL",
+      "value": "talent@helio.example",
+      "evidence_quote": "Send your CV to talent@helio.example",
+      "confidence": "LOW"
+    }
+  ],
+  "requirements": [
+    {
+      "text": "final-year or recent computer science / engineering graduates comfortable with Linux and Bash",
+      "evidence_quote": "Who we want: final-year or recent computer science / engineering graduates comfortable with Linux and Bash."
+    }
+  ],
+  "score_components": {
+    "technical_match": {
+      "score": 70,
+      "evidence": "The post mentions skills and technologies (Linux, Bash) that match Alex's profile."
+    },
+    "career_relevance": {
+      "score": 80,
+      "evidence": "The role is a Graduate SRE Trainee, which aligns with Alex's interest in SRE and DevOps."
+    },
+    "learning_value": {
+      "score": 60,
+      "evidence": "The role offers learning opportunities in monitoring with Prometheus and Grafana, which are of interest to Alex."
+    },
+    "source_quality": {
+      "score": 70,
+      "evidence": "The job post is clear and provides relevant details about the role and requirements."
+    },
+    "timeliness": {
+      "score": null,
+      "evidence": "no date supplied"
+    }
+  },
+  "skill_gaps": [
+    {
+      "skill": "Prometheus and Grafana monitoring",
+      "suggestion": "Consider a certification or project in Prometheus and Grafana monitoring."
+    }
+  ],
+  "draft_email": {
+    "subject": "Application for Graduate SRE Trainee at Helio Analytics",
+    "segments": [
+      {
+        "kind": "CONNECTIVE",
+        "text": "Dear Hiring Team,"
+      },
+      {
+        "kind": "FACTUAL",
+        "text": "I am writing to express my interest in the Graduate SRE Trainee position at Helio Analytics.",
+        "provenance": {}
+      },
+      {
+        "kind": "FACTUAL",
+        "text": "I have a strong interest in SRE and DevOps, as well as experience with Linux and Bash scripting.",
+        "provenance": {
+          "type": "PROFILE_FACT",
+          "ref": "interest_002"
+        }
+      },
+      {
+        "kind": "FACTUAL",
+        "text": "I am particularly interested in learning more about monitoring with Prometheus and Grafana, as mentioned in the job description.",
+        "provenance": {
+          "type": "PROFILE_FACT",
+          "ref": "interest_004"
+        }
+      },
+      {
+        "kind": "FACTUAL",
+        "text": "I have built a serverless order-tracking API with AWS Lambda and Amazon RDS, which involved working with cloud technologies.",
+        "provenance": {
+          "type": "PROFILE_FACT",
+          "ref": "project_001"
+        }
+      },
+      {
+        "kind": "FACTUAL",
+        "text": "I am excited about the opportunity to contribute to your team and learn from experienced professionals.",
+        "provenance": {}
+      },
+      {
+        "kind": "CONNECTIVE",
+        "text": "Thank you for considering my application.",
+        "provenance": {}
+      },
+      {
+        "kind": "CONNECTIVE",
+        "text": "Sincerely, Alex Example",
+        "provenance": {}
+      }
+    ]
+  },
+  "security_flags": [],
+  "save_proposal": {
+    "company": "Helio Analytics",
+    "position": "Graduate SRE Trainee",
+    "date": "not provided",
+    "apply_method": "talent@helio.example",
+    "status": "DRAFTED"
+  }
+}
+```

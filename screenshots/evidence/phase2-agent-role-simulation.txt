@@ -1,0 +1,15 @@
+Simulation of role trustfeed-harness-exec (IAM policy simulator; not a live call)
+  ProfilesTable: {'dynamodb:GetItem': 'implicitDeny', 'dynamodb:PutItem': 'implicitDeny', 'dynamodb:UpdateItem': 'implicitDeny', 'dynamodb:DeleteItem': 'implicitDeny', 'dynamodb:Scan': 'implicitDeny', 'dynamodb:Query': 'implicitDeny'}
+  ApplicationsTable: {'dynamodb:GetItem': 'implicitDeny', 'dynamodb:PutItem': 'implicitDeny', 'dynamodb:UpdateItem': 'implicitDeny', 'dynamodb:DeleteItem': 'implicitDeny', 'dynamodb:Scan': 'implicitDeny', 'dynamodb:Query': 'implicitDeny'}
+  ProposalsTable: {'dynamodb:GetItem': 'implicitDeny', 'dynamodb:PutItem': 'implicitDeny', 'dynamodb:UpdateItem': 'implicitDeny', 'dynamodb:DeleteItem': 'implicitDeny', 'dynamodb:Scan': 'implicitDeny', 'dynamodb:Query': 'implicitDeny'}
+  SecurityEventsTable: {'dynamodb:GetItem': 'implicitDeny', 'dynamodb:PutItem': 'implicitDeny', 'dynamodb:UpdateItem': 'implicitDeny', 'dynamodb:DeleteItem': 'implicitDeny', 'dynamodb:Scan': 'implicitDeny', 'dynamodb:Query': 'implicitDeny'}
+  bedrock-agentcore:InvokeGateway                    implicitDeny
+  bedrock-agentcore:StartBrowserSession              implicitDeny
+  bedrock-agentcore:StartCodeInterpreterSession      implicitDeny
+  bedrock-agentcore:InvokeAgentRuntimeCommand        implicitDeny
+  lambda:InvokeFunction                              implicitDeny
+  s3:PutObject                                       implicitDeny
+  secretsmanager:GetSecretValue                      implicitDeny
+  allowed on purpose:
+   bedrock:InvokeModel on Nova Lite foundation model: allowed
+   bedrock:InvokeModel on another model (Nova Pro): implicitDeny

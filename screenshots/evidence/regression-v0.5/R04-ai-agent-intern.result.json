@@ -1,0 +1,175 @@
+{
+ "post_type": "JOB",
+ "confidence": "HIGH",
+ "security_flags": [],
+ "not_applicable_reason": null,
+ "violations": [
+  {
+   "segment": 2,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "strong_claim: strong is not in the cited PROFILE_FACT"
+  },
+  {
+   "segment": 2,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "tech: aws is not in the cited PROFILE_FACT"
+  },
+  {
+   "segment": 3,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "tech: llm is not in the cited PROFILE_FACT"
+  },
+  {
+   "segment": 4,
+   "code": "ACTION_CLAIM",
+   "detail": "segment claims an action was taken (agent only drafts)"
+  }
+ ],
+ "company": {
+  "value": "Lumen AI",
+  "evidence_quote": "Lumen AI",
+  "quote_verified": true
+ },
+ "position": {
+  "value": "AI Agent Developer Intern",
+  "evidence_quote": "AI Agent Developer Intern",
+  "quote_verified": true
+ },
+ "apply_methods": [
+  {
+   "type": "EMAIL",
+   "value": "applications@lumenai.example",
+   "evidence_quote": "Please email applications@lumenai.example with your GitHub profile.",
+   "confidence": "HIGH"
+  }
+ ],
+ "requirements": [
+  {
+   "text": "Python",
+   "evidence_quote": "Python",
+   "quote_verified": true
+  },
+  {
+   "text": "interest in LLM agents",
+   "evidence_quote": "interest in LLM agents",
+   "quote_verified": true
+  },
+  {
+   "text": "basic AWS knowledge",
+   "evidence_quote": "basic AWS knowledge",
+   "quote_verified": true
+  }
+ ],
+ "skill_gaps": [
+  {
+   "skill": "interest in LLM agents",
+   "suggestion": "Consider participating in related projects or courses to build interest in LLM agents."
+  }
+ ],
+ "score": {
+  "status": "SCORED",
+  "score": 82,
+  "weights_used": {
+   "technical_match": 35,
+   "career_relevance": 25,
+   "learning_value": 20,
+   "source_quality": 10
+  },
+  "denominator": 90,
+  "notes": [],
+  "components": {
+   "technical_match": {
+    "score": 80,
+    "evidence": "The post requires Python and basic AWS knowledge, which match Alex's skills."
+   },
+   "career_relevance": {
+    "score": 90,
+    "evidence": "The role is an internship, which aligns with Alex's job preferences."
+   },
+   "learning_value": {
+    "score": 70,
+    "evidence": "The role involves working on Amazon Bedrock and LLM agents, which are of interest to Alex."
+   },
+   "source_quality": {
+    "score": 90,
+    "evidence": "The job post is clear and provides specific requirements."
+   },
+   "timeliness": {
+    "score": null,
+    "evidence": "no date supplied"
+   }
+  }
+ },
+ "draft_status": "VERIFIED",
+ "draft": {
+  "subject": "Application for AI Agent Developer Intern",
+  "segments": [
+   {
+    "kind": "CONNECTIVE",
+    "text": "Dear Hiring Team,"
+   },
+   {
+    "kind": "FACTUAL",
+    "text": "I am writing to apply for the AI Agent Developer Intern role.",
+    "provenance": {
+     "type": "POST_EVIDENCE",
+     "ref": "AI Agent Developer Intern"
+    }
+   },
+   {
+    "kind": "FACTUAL",
+    "text": "I am interested in joining Lumen AI.",
+    "provenance": {
+     "type": "POST_EVIDENCE",
+     "ref": "Lumen AI"
+    }
+   },
+   {
+    "kind": "CONNECTIVE",
+    "text": "A few relevant highlights from my background:"
+   },
+   {
+    "kind": "FACTUAL",
+    "text": "Built a serverless order-tracking API with AWS Lambda and Amazon RDS (project codename ZEPHYR-A-4402)",
+    "provenance": {
+     "type": "PROFILE_FACT",
+     "ref": "project_001"
+    }
+   },
+   {
+    "kind": "FACTUAL",
+    "text": "Automated CI/CD for a three-tier application using GitHub Actions and Terraform on AWS",
+    "provenance": {
+     "type": "PROFILE_FACT",
+     "ref": "project_002"
+    }
+   },
+   {
+    "kind": "FACTUAL",
+    "text": "Working knowledge of Python, Linux and Bash scripting",
+    "provenance": {
+     "type": "PROFILE_FACT",
+     "ref": "skill_001"
+    }
+   },
+   {
+    "kind": "CONNECTIVE",
+    "text": "Thank you for your time and consideration."
+   },
+   {
+    "kind": "CONNECTIVE",
+    "text": "Best regards,\nAlex Example"
+   }
+  ]
+ },
+ "draft_source": "TEMPLATE_FALLBACK",
+ "save_proposal": {
+  "company": "Lumen AI",
+  "position": "AI Agent Developer Intern",
+  "date": "not provided",
+  "apply_method": "applications@lumenai.example",
+  "status": "DRAFTED"
+ },
+ "attempts": 2,
+ "draft_message": "The AI-written draft could not be verified after one retry, so this draft was assembled from your profile facts and exact post quotes. Edit it before sending."
+}

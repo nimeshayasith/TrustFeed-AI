@@ -1,0 +1,13 @@
+NOTE: output was wrapped in a markdown code fence
+FAIL: 11 schema error(s)
+ - (root) : 'not_applicable_reason' is a required property
+ - (root) : 'confidence' is a required property
+ - apply_methods/0 : Additional properties are not allowed ('method' was unexpected)
+ - apply_methods/0 : 'type' is a required property
+ - apply_methods/0 : 'value' is a required property
+ - draft_email : [{'segment': 'Dear Hiring Team at Northwind Cloud Labs,', 'type': 'CONNECTIVE'}, {'segment': 'I am writing to express my interest in the Junior DevOps Engineer 
+ - score_components/career_relevance : 90 is not of type 'object'
+ - score_components/learning_value : 75 is not of type 'object'
+ - score_components/source_quality : 90 is not of type 'object'
+ - score_components/technical_match : 85 is not of type 'object'
+ - score_components/timeliness : None is not of type 'object'

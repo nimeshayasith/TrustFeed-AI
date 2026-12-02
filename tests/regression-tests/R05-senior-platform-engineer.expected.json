@@ -1,0 +1,9 @@
+{
+ "post_type": "JOB",
+ "company": "Vertex Grid",
+ "position": "Senior Platform Engineer",
+ "apply": {
+  "kind": "EMAIL",
+  "contains": "recruiting@vertexgrid.example"
+ }
+}

@@ -1,0 +1,3 @@
+Join us for CloudNative Colombo Meetup #12!
+Friday 6 PM at the Innovation Hub. Talks on Kubernetes security and a panel on serverless. Free entry, pizza provided.
+Register at https://meetup.example/cloudnative-colombo

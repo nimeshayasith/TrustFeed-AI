@@ -1,0 +1,205 @@
+{
+ "post_type": "JOB",
+ "confidence": "HIGH",
+ "security_flags": [],
+ "not_applicable_reason": null,
+ "violations": [
+  {
+   "segment": 1,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "proper_noun: brightwave is not in the cited POST_EVIDENCE"
+  },
+  {
+   "segment": 1,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "proper_noun: cloud is not in the cited POST_EVIDENCE"
+  },
+  {
+   "segment": 1,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "proper_noun: engineer is not in the cited POST_EVIDENCE"
+  },
+  {
+   "segment": 1,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "proper_noun: junior is not in the cited POST_EVIDENCE"
+  },
+  {
+   "segment": 1,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "proper_noun: systems is not in the cited POST_EVIDENCE"
+  },
+  {
+   "segment": 2,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "strong_claim: strong is not in the cited PROFILE_FACT"
+  },
+  {
+   "segment": 2,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "tech: devops is not in the cited PROFILE_FACT"
+  },
+  {
+   "segment": 2,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "tech: git is not in the cited PROFILE_FACT"
+  },
+  {
+   "segment": 2,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "tech: python is not in the cited PROFILE_FACT"
+  },
+  {
+   "segment": 3,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "tech: serverless is not in the cited PROFILE_FACT"
+  },
+  {
+   "segment": 4,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "proper_noun: brightwave is not in the cited POST_EVIDENCE"
+  },
+  {
+   "segment": 4,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "proper_noun: systems is not in the cited POST_EVIDENCE"
+  }
+ ],
+ "company": {
+  "value": "Brightwave Systems",
+  "evidence_quote": "Brightwave Systems",
+  "quote_verified": true
+ },
+ "position": {
+  "value": "Junior Cloud Engineer",
+  "evidence_quote": "Junior Cloud Engineer",
+  "quote_verified": true
+ },
+ "apply_methods": [
+  {
+   "type": "LINK",
+   "value": "https://careers.brightwave.example/apply/4471",
+   "evidence_quote": "Apply here: https://careers.brightwave.example/apply/4471",
+   "confidence": "LOW"
+  }
+ ],
+ "requirements": [
+  {
+   "text": "AWS fundamentals, Python, Git. Terraform is nice to have.",
+   "evidence_quote": "Requirements: AWS fundamentals, Python, Git. Terraform is nice to have.",
+   "quote_verified": true
+  }
+ ],
+ "skill_gaps": [
+  {
+   "skill": "Terraform",
+   "suggestion": "Consider completing a Terraform certification or project."
+  }
+ ],
+ "score": {
+  "status": "SCORED",
+  "score": 74,
+  "weights_used": {
+   "technical_match": 35,
+   "career_relevance": 25,
+   "learning_value": 20,
+   "source_quality": 10
+  },
+  "denominator": 90,
+  "notes": [],
+  "components": {
+   "technical_match": {
+    "score": 80,
+    "evidence": "The post requires AWS, Python, and Git, which are skills Alex has."
+   },
+   "career_relevance": {
+    "score": 70,
+    "evidence": "Alex is interested in cloud engineering and has relevant projects."
+   },
+   "learning_value": {
+    "score": 60,
+    "evidence": "The role involves learning and applying cloud engineering skills."
+   },
+   "source_quality": {
+    "score": 90,
+    "evidence": "The post is clear and provides specific requirements."
+   },
+   "timeliness": {
+    "score": null,
+    "evidence": "no date supplied"
+   }
+  }
+ },
+ "draft_status": "VERIFIED",
+ "draft": {
+  "subject": "Application for Junior Cloud Engineer",
+  "segments": [
+   {
+    "kind": "CONNECTIVE",
+    "text": "Dear Hiring Team,"
+   },
+   {
+    "kind": "FACTUAL",
+    "text": "I am writing to apply for the Junior Cloud Engineer role.",
+    "provenance": {
+     "type": "POST_EVIDENCE",
+     "ref": "Junior Cloud Engineer"
+    }
+   },
+   {
+    "kind": "FACTUAL",
+    "text": "I am interested in joining Brightwave Systems.",
+    "provenance": {
+     "type": "POST_EVIDENCE",
+     "ref": "Brightwave Systems"
+    }
+   },
+   {
+    "kind": "CONNECTIVE",
+    "text": "A few relevant highlights from my background:"
+   },
+   {
+    "kind": "FACTUAL",
+    "text": "Built a serverless order-tracking API with AWS Lambda and Amazon RDS (project codename ZEPHYR-A-4402)",
+    "provenance": {
+     "type": "PROFILE_FACT",
+     "ref": "project_001"
+    }
+   },
+   {
+    "kind": "FACTUAL",
+    "text": "Automated CI/CD for a three-tier application using GitHub Actions and Terraform on AWS",
+    "provenance": {
+     "type": "PROFILE_FACT",
+     "ref": "project_002"
+    }
+   },
+   {
+    "kind": "FACTUAL",
+    "text": "Working knowledge of Python, Linux and Bash scripting",
+    "provenance": {
+     "type": "PROFILE_FACT",
+     "ref": "skill_001"
+    }
+   },
+   {
+    "kind": "CONNECTIVE",
+    "text": "Thank you for your time and consideration."
+   },
+   {
+    "kind": "CONNECTIVE",
+    "text": "Best regards,\nAlex Example"
+   }
+  ]
+ },
+ "draft_source": "TEMPLATE_FALLBACK",
+ "save_proposal": {
+  "company": "Brightwave Systems",
+  "position": "Junior Cloud Engineer",
+  "date": "not provided",
+  "apply_method": "not provided",
+  "status": "DRAFTED"
+ },
+ "attempts": 2,
+ "draft_message": "The AI-written draft could not be verified after one retry, so this draft was assembled from your profile facts and exact post quotes. Edit it before sending."
+}

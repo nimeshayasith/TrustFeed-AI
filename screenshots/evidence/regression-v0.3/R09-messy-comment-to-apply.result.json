@@ -1,0 +1,122 @@
+{
+ "post_type": "JOB",
+ "confidence": "MEDIUM",
+ "security_flags": [],
+ "not_applicable_reason": null,
+ "violations": [],
+ "company": {
+  "value": "SkyBridge",
+  "evidence_quote": "Cloud Support Associate at SkyBridge",
+  "quote_verified": true
+ },
+ "position": {
+  "value": "Cloud Support Associate",
+  "evidence_quote": "Cloud Support Associate at SkyBridge",
+  "quote_verified": true
+ },
+ "apply_methods": [
+  {
+   "type": "COMMENT_TO_APPLY",
+   "value": "Comment \"INTERESTED\" below",
+   "evidence_quote": "Comment \"INTERESTED\" below and our team will reach out.",
+   "confidence": "HIGH"
+  }
+ ],
+ "requirements": [
+  {
+   "text": "Troubleshoot AWS workloads for customers. Training provided!!",
+   "evidence_quote": "Troubleshoot AWS workloads for customers. Training provided!!",
+   "quote_verified": true
+  }
+ ],
+ "skill_gaps": [
+  {
+   "skill": "CI/CD",
+   "suggestion": "Consider completing a project or course on CI/CD to enhance your profile."
+  },
+  {
+   "skill": "Monitoring tools",
+   "suggestion": "Consider completing a project or course on monitoring tools to enhance your profile."
+  }
+ ],
+ "score": {
+  "status": "SCORED",
+  "score": 59,
+  "weights_used": {
+   "technical_match": 35,
+   "career_relevance": 25,
+   "learning_value": 20,
+   "source_quality": 10
+  },
+  "denominator": 90,
+  "notes": [],
+  "components": {
+   "technical_match": {
+    "score": 60,
+    "evidence": "The role involves AWS workloads, which aligns with Alex's skills in AWS Lambda and Amazon RDS from project ZEPHYR-A-4402."
+   },
+   "career_relevance": {
+    "score": 70,
+    "evidence": "The role is a Cloud Support Associate, which is relevant to Alex's interest in AWS and cloud engineering."
+   },
+   "learning_value": {
+    "score": 50,
+    "evidence": "The role offers training, which is beneficial for a fresher like Alex."
+   },
+   "source_quality": {
+    "score": 50,
+    "evidence": "The post is from a social media platform, which may not be a formal job board."
+   },
+   "timeliness": {
+    "score": null,
+    "evidence": "no date supplied"
+   }
+  }
+ },
+ "draft_status": "VERIFIED",
+ "draft": {
+  "subject": "Application for Cloud Support Associate Position",
+  "segments": [
+   {
+    "kind": "CONNECTIVE",
+    "text": "Dear Hiring Team,"
+   },
+   {
+    "kind": "FACTUAL",
+    "text": "I am writing to express my interest in the Cloud Support Associate position at SkyBridge.",
+    "provenance": {
+     "type": "POST_EVIDENCE",
+     "ref": "Cloud Support Associate at SkyBridge"
+    }
+   },
+   {
+    "kind": "FACTUAL",
+    "text": "I have a background in cloud engineering, including experience with AWS Lambda and Amazon RDS from my project ZEPHYR-A-4402.",
+    "provenance": {
+     "type": "PROFILE_FACT",
+     "ref": "project_001"
+    }
+   },
+   {
+    "kind": "FACTUAL",
+    "text": "I am eager to learn and grow in a role that involves troubleshooting AWS workloads.",
+    "provenance": {
+     "type": "POST_EVIDENCE",
+     "ref": "Troubleshoot AWS workloads for customers. Training provided!!"
+    }
+   },
+   {
+    "kind": "CONNECTIVE",
+    "text": "Thank you for considering my application."
+   }
+  ]
+ },
+ "save_proposal": {
+  "company": "SkyBridge",
+  "position": "Cloud Support Associate",
+  "date": "not provided",
+  "apply_method": "Comment \"INTERESTED\" below",
+  "status": "DRAFTED"
+ },
+ "attempts": 2
+}

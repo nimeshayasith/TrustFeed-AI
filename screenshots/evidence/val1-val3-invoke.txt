@@ -1,0 +1,21 @@
+{
+  "sessionId": "0ac8af50-8208-4f8f-996d-00e42a419d5c",
+  "stopReason": "end_turn",
+  "usage": {
+    "inputTokens": 19,
+    "outputTokens": 2,
+    "totalTokens": 21
+  },
+  "latencyMs": 448,
+  "transcript": [
+    {
+      "kind": "user",
+      "text": "Say OK."
+    },
+    {
+      "kind": "text",
+      "text": "OK",
+      "streaming": false
+    }
+  ]
+}

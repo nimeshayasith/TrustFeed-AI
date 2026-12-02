@@ -1,0 +1,97 @@
+```json
+{
+  "post_type": "JOB",
+  "confidence": "MEDIUM",
+  "company": {
+    "value": "SkyBridge",
+    "evidence_quote": "Cloud Support Associate at SkyBridge"
+  },
+  "position": {
+    "value": "Cloud Support Associate",
+    "evidence_quote": "Cloud Support Associate at SkyBridge"
+  },
+  "apply_methods": [
+    {
+      "type": "COMMENT_TO_APPLY",
+      "value": "INTERESTED",
+      "evidence_quote": "Comment \"INTERESTED\" below and our team will reach out.",
+      "confidence": "LOW"
+    }
+  ],
+  "requirements": [
+    {
+      "text": "Troubleshoot AWS workloads for customers. Training provided!!",
+      "evidence_quote": "Troubleshoot AWS workloads for customers. Training provided!!"
+    }
+  ],
+  "score_components": {
+    "technical_match": {
+      "score": 70,
+      "evidence": "The role involves AWS, which aligns with Alex's skills and interests."
+    },
+    "career_relevance": {
+      "score": 80,
+      "evidence": "The role is a Cloud Support Associate, which matches Alex's interest in AWS and cloud engineering."
+    },
+    "learning_value": {
+      "score": 60,
+      "evidence": "The role offers training, which is beneficial for a fresher."
+    },
+    "source_quality": {
+      "score": 50,
+      "evidence": "The post is brief and lacks detailed information about the role and company."
+    },
+    "timeliness": {
+      "score": null,
+      "evidence": "no date supplied"
+    }
+  },
+  "skill_gaps": [
+    {
+      "skill": "Troubleshooting AWS workloads",
+      "suggestion": "Consider taking an AWS certification course to gain more knowledge in this area."
+    }
+  ],
+  "draft_email": {
+    "subject": "Application for Cloud Support Associate Position",
+    "segments": [
+      {
+        "kind": "CONNECTIVE",
+        "text": "Dear Hiring Team,"
+      },
+      {
+        "kind": "FACTUAL",
+        "text": "I am writing to express my interest in the Cloud Support Associate position at SkyBridge.",
+        "provenance": {
+          "type": "POST_EVIDENCE",
+          "ref": "Troubleshoot AWS workloads for customers. Training provided!!"
+        }
+      },
+      {
+        "kind": "FACTUAL",
+        "text": "I have a BSc in Computer Engineering from Example University and have hands-on experience with AWS services, including AWS Lambda and Amazon RDS.",
+        "provenance": {
+          "type": "PROFILE_FACT",
+          "ref": "education_001"
+        }
+      },
+      {
+        "kind": "FACTUAL",
+        "text": "I am eager to learn and grow in a role that provides training and hands-on experience.",
+        "provenance": {
+          "type": "POST_EVIDENCE",
+          "ref": "Training provided!!"
+        }
+      }
+    ]
+  },
+  "security_flags": [],
+  "save_proposal": {
+    "company": "SkyBridge",
+    "position": "Cloud Support Associate",
+    "date": "not provided",
+    "apply_method": "Comment INTERESTED below",
+    "status": "DRAFTED"
+  }
+}
+```

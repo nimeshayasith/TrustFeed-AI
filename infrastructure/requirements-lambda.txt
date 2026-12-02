@@ -1,0 +1,8 @@
+# Runtime dependencies vendored into the Lambda zip (pinned for reproducibility).
+# boto3 is vendored on purpose: the bedrock-agentcore InvokeHarness operation is newer than the boto3 bundled in the
+# Lambda Python runtime. jsonschema validates the model output against agent/tool-definitions/output-schema.json.
+boto3==1.43.108
+jsonschema==4.26.0
+# pip evaluates dependency markers for the LOCAL interpreter (3.13) when cross-installing for Lambda (3.12), so it skips
+# typing-extensions, which 3.12 needs. Without it jsonschema/referencing fail at import time in Lambda (found in Phase 4).
+typing-extensions==4.15.0

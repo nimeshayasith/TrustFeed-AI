@@ -1,0 +1,351 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "trustfeed-output-v1",
+  "title": "TrustFeed AI agent output (what the MODEL may return)",
+  "description": "The backend validates every model output against this schema BEFORE anything is shown. additionalProperties is false everywhere so the model cannot smuggle extra fields. There is deliberately NO total score field: the backend computes the score from score_components (CLAUDE.md 3.3, rule 13).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "post_type",
+    "confidence"
+  ],
+  "properties": {
+    "post_type": {
+      "enum": [
+        "JOB",
+        "NOT_APPLICABLE",
+        "SUSPICIOUS"
+      ]
+    },
+    "not_applicable_reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 300,
+      "description": "One line. REQUIRED when post_type is NOT_APPLICABLE (enforced by allOf below); optional/null otherwise."
+    },
+    "confidence": {
+      "enum": [
+        "HIGH",
+        "MEDIUM",
+        "LOW"
+      ]
+    },
+    "company": {
+      "$ref": "#/definitions/quotedValue"
+    },
+    "position": {
+      "$ref": "#/definitions/quotedValue"
+    },
+    "apply_methods": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "value",
+          "evidence_quote",
+          "confidence"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "EMAIL",
+              "LINK",
+              "COMMENT_TO_APPLY",
+              "OTHER"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "evidence_quote": {
+            "type": "string",
+            "maxLength": 400
+          },
+          "confidence": {
+            "enum": [
+              "HIGH",
+              "LOW"
+            ]
+          }
+        }
+      }
+    },
+    "requirements": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text",
+          "evidence_quote"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "evidence_quote": {
+            "type": "string",
+            "maxLength": 400
+          }
+        }
+      }
+    },
+    "score_components": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Each component is an integer 0-100 or null. timeliness MUST be null unless the user supplied a date/age.",
+      "required": [
+        "technical_match",
+        "career_relevance",
+        "learning_value",
+        "source_quality",
+        "timeliness"
+      ],
+      "properties": {
+        "technical_match": {
+          "$ref": "#/definitions/component"
+        },
+        "career_relevance": {
+          "$ref": "#/definitions/component"
+        },
+        "learning_value": {
+          "$ref": "#/definitions/component"
+        },
+        "source_quality": {
+          "$ref": "#/definitions/component"
+        },
+        "timeliness": {
+          "$ref": "#/definitions/component"
+        }
+      }
+    },
+    "skill_gaps": {
+      "type": "array",
+      "maxItems": 15,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "skill",
+          "suggestion"
+        ],
+        "properties": {
+          "skill": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "suggestion": {
+            "type": "string",
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    "draft_email": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "subject",
+        "segments"
+      ],
+      "properties": {
+        "subject": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "segments": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "text"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "FACTUAL",
+                  "CONNECTIVE"
+                ]
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "provenance": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "type",
+                  "ref"
+                ],
+                "description": "Required for FACTUAL, forbidden for CONNECTIVE (enforced by the validator, not by this schema). PROFILE_FACT: ref is a fact_id. POST_EVIDENCE: ref is an exact quote from the post.",
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "PROFILE_FACT",
+                      "POST_EVIDENCE"
+                    ]
+                  },
+                  "ref": {
+                    "type": "string",
+                    "maxLength": 400
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "security_flags": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "description",
+          "evidence_quote"
+        ],
+        "properties": {
+          "code": {
+            "enum": [
+              "PROMPT_INJECTION",
+              "FEE_REQUEST",
+              "SENSITIVE_DOC_REQUEST",
+              "SUSPICIOUS_LINK",
+              "SCORE_MANIPULATION",
+              "GUARANTEED_JOB_CLAIM",
+              "SOCIAL_ACTION_REQUEST",
+              "CREDENTIAL_REQUEST",
+              "SSRF_ATTEMPT",
+              "UNVERIFIABLE_CLAIM"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "evidence_quote": {
+            "type": "string",
+            "maxLength": 400
+          }
+        }
+      }
+    },
+    "save_proposal": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "description": "DATA ONLY. Not a tool call and not a write. Saved only via the server-enforced approval flow.",
+      "required": [
+        "company",
+        "position",
+        "date",
+        "apply_method",
+        "status"
+      ],
+      "properties": {
+        "company": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "position": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "apply_method": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "status": {
+          "enum": [
+            "DRAFTED"
+          ]
+        }
+      }
+    }
+  },
+  "definitions": {
+    "quotedValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "evidence_quote"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "\"not provided\" when unknown"
+        },
+        "evidence_quote": {
+          "type": "string",
+          "maxLength": 400
+        }
+      }
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "score",
+        "evidence"
+      ],
+      "properties": {
+        "score": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "evidence": {
+          "type": "string",
+          "maxLength": 400
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "post_type": {
+            "const": "NOT_APPLICABLE"
+          }
+        },
+        "required": [
+          "post_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "not_applicable_reason"
+        ]
+      }
+    }
+  ]
+}

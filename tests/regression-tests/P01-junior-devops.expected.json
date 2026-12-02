@@ -1,0 +1,9 @@
+{
+ "post_type": "JOB",
+ "company": "Northwind Cloud Labs",
+ "position": "Junior DevOps Engineer",
+ "apply": {
+  "kind": "EMAIL",
+  "contains": "jobs@example.com"
+ }
+}

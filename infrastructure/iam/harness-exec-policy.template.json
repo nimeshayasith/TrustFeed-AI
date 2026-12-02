@@ -1,0 +1,23 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "InvokeNovaLiteOnly",
+      "Effect": "Allow",
+      "Action": ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"],
+      "Resource": [
+        "arn:aws:bedrock:*::foundation-model/amazon.nova-lite-v1:0",
+        "arn:aws:bedrock:ap-south-1:__ACCOUNT_ID__:inference-profile/apac.amazon.nova-lite-v1:0"
+      ]
+    },
+    {
+      "Sid": "LogsForThisHarnessRuntimeOnly",
+      "Effect": "Allow",
+      "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents", "logs:DescribeLogStreams"],
+      "Resource": [
+        "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/bedrock-agentcore/runtimes/*",
+        "arn:aws:logs:ap-south-1:__ACCOUNT_ID__:log-group:/aws/bedrock-agentcore/runtimes/*:log-stream:*"
+      ]
+    }
+  ]
+}

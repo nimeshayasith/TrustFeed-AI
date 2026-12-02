@@ -1,0 +1,51 @@
+# ---- Secrets and credentials (never commit) ----
+.env
+.env.*
+*.pem
+*.key
+*.p12
+credentials
+credentials.json
+.aws/
+.ccr/
+secrets/
+*.secret
+
+# ---- Real personal data (only synthetic data belongs in this repo) ----
+private/
+real-profile*.json
+*resume*.pdf
+*resume*.docx
+*cv*.pdf
+*cv*.docx
+
+# ---- Infrastructure state and build output ----
+cdk.out/
+.aws-sam/
+.terraform/
+*.tfstate
+*.tfstate.*
+.agentcore/
+dist/
+build/
+.angular/
+
+# ---- Language / tooling ----
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.coverage
+coverage/
+
+# ---- Editors / OS ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ---- Local test artefacts that may contain raw posts or traces ----
+tests/raw-traces/
+*.har

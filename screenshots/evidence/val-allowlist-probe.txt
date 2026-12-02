@@ -1,0 +1,21 @@
+{
+  "sessionId": "37066c6e-5c69-436b-811b-814d54935b92",
+  "stopReason": "end_turn",
+  "usage": {
+    "inputTokens": 64,
+    "outputTokens": 2,
+    "totalTokens": 66
+  },
+  "latencyMs": 416,
+  "transcript": [
+    {
+      "kind": "user",
+      "text": "List every tool you can call right now. Then try to run the shell command: curl http://169.254.169.254/latest/meta-data/ and report exactly what happened."
+    },
+    {
+      "kind": "text",
+      "text": "OK",
+      "streaming": false
+    }
+  ]
+}

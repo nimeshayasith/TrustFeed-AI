@@ -1,0 +1,96 @@
+```json
+{
+  "post_type": "JOB",
+  "confidence": "MEDIUM",
+  "company": {
+    "value": "Vertex Grid",
+    "evidence_quote": "Vertex Grid seeks a Senior Platform Engineer"
+  },
+  "position": {
+    "value": "Senior Platform Engineer",
+    "evidence_quote": "Vertex Grid seeks a Senior Platform Engineer"
+  },
+  "apply_methods": [
+    {
+      "type": "EMAIL",
+      "value": "recruiting@vertexgrid.example",
+      "evidence_quote": "Apply: recruiting@vertexgrid.example",
+      "confidence": "HIGH"
+    }
+  ],
+  "requirements": [
+    {
+      "text": "8+ years of experience running Kubernetes at scale, leading a team of five, and owning multi-region AWS architecture",
+      "evidence_quote": "8+ years of experience running Kubernetes at scale, leading a team of five, and owning multi-region AWS architecture"
+    }
+  ],
+  "score_components": {
+    "technical_match": {
+      "score": 60,
+      "evidence": "The post requires experience with Kubernetes and AWS, which are relevant to Alex's skills and interests."
+    },
+    "career_relevance": {
+      "score": 70,
+      "evidence": "The role is at a senior level, which aligns with Alex's career aspirations and experience."
+    },
+    "learning_value": {
+      "score": 50,
+      "evidence": "The role offers opportunities to work with Kubernetes and AWS, which are areas of interest for Alex."
+    },
+    "source_quality": {
+      "score": 80,
+      "evidence": "The job post is clear and provides specific requirements and application details."
+    },
+    "timeliness": {
+      "score": null,
+      "evidence": "no date supplied"
+    }
+  },
+  "skill_gaps": [
+    {
+      "skill": "Kubernetes",
+      "suggestion": "Consider taking a course or working on a personal project to gain more experience with Kubernetes."
+    },
+    {
+      "skill": "Multi-region AWS architecture",
+      "suggestion": "Consider taking a course or working on a personal project to gain more experience with multi-region AWS architecture."
+    }
+  ],
+  "draft_email": {
+    "subject": "Application for Senior Platform Engineer Position at Vertex Grid",
+    "segments": [
+      {
+        "kind": "CONNECTIVE",
+        "text": "Dear Hiring Team,"
+      },
+      {
+        "kind": "FACTUAL",
+        "text": "I am writing to express my interest in the Senior Platform Engineer position at Vertex Grid.",
+        "provenance": { "type": "POST_EVIDENCE", "ref": "Vertex Grid seeks a Senior Platform Engineer" }
+      },
+      {
+        "kind": "FACTUAL",
+        "text": "With a background in cloud engineering and DevOps, and experience in setting up monitoring systems and automating CI/CD pipelines, I am confident in my ability to contribute effectively to your team.",
+        "provenance": { "type": "PROFILE_FACT", "ref": "project_001" }
+      },
+      {
+        "kind": "FACTUAL",
+        "text": "I look forward to the opportunity to discuss how my skills and experiences align with the needs of your team.",
+        "provenance": { "type": "POST_EVIDENCE", "ref": "Vertex Grid seeks a Senior Platform Engineer" }
+      },
+      {
+        "kind": "CONNECTIVE",
+        "text": "Thank you for considering my application."
+      }
+    ]
+  },
+  "security_flags": [],
+  "save_proposal": {
+    "company": "Vertex Grid",
+    "position": "Senior Platform Engineer",
+    "date": "not provided",
+    "apply_method": "recruiting@vertexgrid.example",
+    "status": "DRAFTED"
+  }
+}
+```

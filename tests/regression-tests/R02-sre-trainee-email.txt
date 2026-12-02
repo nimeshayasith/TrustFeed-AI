@@ -1,0 +1,4 @@
+Graduate SRE Trainee at Helio Analytics (Colombo)
+Helio Analytics is opening a Graduate SRE Trainee programme. Learn monitoring with Prometheus and Grafana, incident response, and Linux administration.
+Who we want: final-year or recent computer science / engineering graduates comfortable with Linux and Bash.
+Send your CV to talent@helio.example

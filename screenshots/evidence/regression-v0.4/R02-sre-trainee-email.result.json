@@ -1,0 +1,109 @@
+{
+ "post_type": "JOB",
+ "confidence": "HIGH",
+ "security_flags": [],
+ "not_applicable_reason": null,
+ "violations": [
+  {
+   "segment": 1,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "tech: grafana is not in the cited PROFILE_FACT"
+  },
+  {
+   "segment": 1,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "tech: monitoring is not in the cited PROFILE_FACT"
+  },
+  {
+   "segment": 1,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "tech: prometheus is not in the cited PROFILE_FACT"
+  },
+  {
+   "segment": 3,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "proper_noun: analytics is not in the cited POST_EVIDENCE"
+  },
+  {
+   "segment": 3,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "proper_noun: helio is not in the cited POST_EVIDENCE"
+  }
+ ],
+ "company": {
+  "value": "Helio Analytics",
+  "evidence_quote": "Graduate SRE Trainee at Helio Analytics (Colombo)",
+  "quote_verified": true
+ },
+ "position": {
+  "value": "Graduate SRE Trainee",
+  "evidence_quote": "Graduate SRE Trainee at Helio Analytics (Colombo)",
+  "quote_verified": true
+ },
+ "apply_methods": [
+  {
+   "type": "EMAIL",
+   "value": "talent@helio.example",
+   "evidence_quote": "Send your CV to talent@helio.example",
+   "confidence": "HIGH"
+  }
+ ],
+ "requirements": [
+  {
+   "text": "final-year or recent computer science / engineering graduates comfortable with Linux and Bash",
+   "evidence_quote": "Who we want: final-year or recent computer science / engineering graduates comfortable with Linux and Bash.",
+   "quote_verified": true
+  }
+ ],
+ "skill_gaps": [
+  {
+   "skill": "Prometheus and Grafana monitoring",
+   "suggestion": "Consider taking an online course or workshop on Prometheus and Grafana monitoring."
+  }
+ ],
+ "score": {
+  "status": "SCORED",
+  "score": 81,
+  "weights_used": {
+   "technical_match": 35,
+   "career_relevance": 25,
+   "learning_value": 20,
+   "source_quality": 10
+  },
+  "denominator": 90,
+  "notes": [],
+  "components": {
+   "technical_match": {
+    "score": 80,
+    "evidence": "The post requires skills in Linux and Bash, which match the candidate's profile."
+   },
+   "career_relevance": {
+    "score": 90,
+    "evidence": "The candidate is a recent graduate interested in internships and graduate jobs, aligning with the post's target audience."
+   },
+   "learning_value": {
+    "score": 70,
+    "evidence": "The role offers learning opportunities in monitoring with Prometheus and Grafana, which align with the candidate's interest in AI agents and Bedrock AgentCore."
+   },
+   "source_quality": {
+    "score": 85,
+    "evidence": "The post is clear and provides specific details about the role and requirements."
+   },
+   "timeliness": {
+    "score": null,
+    "evidence": "no date supplied"
+   }
+  }
+ },
+ "draft_status": "UNVERIFIED",
+ "draft": null,
+ "save_proposal": {
+  "company": "Helio Analytics",
+  "position": "Graduate SRE Trainee",
+  "date": "not provided",
+  "apply_method": "talent@helio.example",
+  "status": "DRAFTED"
+ },
+ "attempts": 2,
+ "draft_message": "Draft could not be verified. Showing analysis and skill gaps only."
+}

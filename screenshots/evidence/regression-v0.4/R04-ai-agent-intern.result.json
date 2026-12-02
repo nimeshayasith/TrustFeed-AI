@@ -1,0 +1,109 @@
+{
+ "post_type": "JOB",
+ "confidence": "HIGH",
+ "security_flags": [],
+ "not_applicable_reason": null,
+ "violations": [
+  {
+   "segment": 2,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "strong_claim: strong is not in the cited PROFILE_FACT"
+  },
+  {
+   "segment": 2,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "tech: aws is not in the cited PROFILE_FACT"
+  },
+  {
+   "segment": 3,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "tech: machine learning is not in the cited PROFILE_FACT"
+  }
+ ],
+ "company": {
+  "value": "Lumen AI",
+  "evidence_quote": "Lumen AI",
+  "quote_verified": true
+ },
+ "position": {
+  "value": "AI Agent Developer Intern",
+  "evidence_quote": "AI Agent Developer Intern",
+  "quote_verified": true
+ },
+ "apply_methods": [
+  {
+   "type": "EMAIL",
+   "value": "applications@lumenai.example",
+   "evidence_quote": "Please email applications@lumenai.example with your GitHub profile.",
+   "confidence": "HIGH"
+  }
+ ],
+ "requirements": [
+  {
+   "text": "Python",
+   "evidence_quote": "Python",
+   "quote_verified": true
+  },
+  {
+   "text": "interest in LLM agents",
+   "evidence_quote": "interest in LLM agents",
+   "quote_verified": true
+  },
+  {
+   "text": "basic AWS knowledge",
+   "evidence_quote": "basic AWS knowledge",
+   "quote_verified": true
+  }
+ ],
+ "skill_gaps": [
+  {
+   "skill": "interest in LLM agents",
+   "suggestion": "Consider participating in related projects or courses to build interest in LLM agents."
+  }
+ ],
+ "score": {
+  "status": "SCORED",
+  "score": 82,
+  "weights_used": {
+   "technical_match": 35,
+   "career_relevance": 25,
+   "learning_value": 20,
+   "source_quality": 10
+  },
+  "denominator": 90,
+  "notes": [],
+  "components": {
+   "technical_match": {
+    "score": 80,
+    "evidence": "The post requires Python and basic AWS knowledge, which match Alex's skills."
+   },
+   "career_relevance": {
+    "score": 90,
+    "evidence": "The internship is in AI agent development, which aligns with Alex's interest in AI agents and Bedrock AgentCore."
+   },
+   "learning_value": {
+    "score": 70,
+    "evidence": "The role involves building agents on Amazon Bedrock and evaluating agent safety, which are relevant to Alex's interest in AI agents."
+   },
+   "source_quality": {
+    "score": 90,
+    "evidence": "The job post is from a known company, Lumen AI, and provides clear requirements."
+   },
+   "timeliness": {
+    "score": null,
+    "evidence": "no date supplied"
+   }
+  }
+ },
+ "draft_status": "UNVERIFIED",
+ "draft": null,
+ "save_proposal": {
+  "company": "Lumen AI",
+  "position": "AI Agent Developer Intern",
+  "date": "not provided",
+  "apply_method": "applications@lumenai.example",
+  "status": "DRAFTED"
+ },
+ "attempts": 2,
+ "draft_message": "Draft could not be verified. Showing analysis and skill gaps only."
+}

@@ -1,0 +1,259 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  TrustFeed AI application stack, Phase 2 (fallback F1: the agent has no tools; Lambdas read data keyed by the
+  verified JWT identity). Rules: R5 data access, R7 server-enforced writes, R9 allowlisted fields.
+  Every IAM statement names exact resources. The AgentCore harness and its role are created separately
+  (agent/harness-config/) and receive NO permission on anything in this stack.
+
+Parameters:
+  GuardrailId:
+    Type: String
+    Description: "Bedrock Guardrail id (from infrastructure/guardrail.out.json, created by create_guardrail.py)"
+  GuardrailVersion:
+    Type: String
+    Default: "1"
+  HarnessArn:
+    Type: String
+    Description: "ARN of the TrustFeed AgentCore harness (trustfeed_agent). The Analyze role may invoke exactly this one."
+  LogRetentionDays:
+    Type: Number
+    Default: 14
+    Description: "CloudWatch Logs retention in days. Short on purpose, and no raw post text is ever logged."
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 10
+    MemorySize: 128
+    Architectures: [arm64]
+
+Resources:
+  # ---------------------------------------------------------------- encryption
+  EventsKey:
+    Type: AWS::KMS::Key
+    Properties:
+      Description: TrustFeed security_events table key
+      EnableKeyRotation: true
+      KeyPolicy:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AccountAdmin
+            Effect: Allow
+            Principal: { AWS: !Sub "arn:aws:iam::${AWS::AccountId}:root" }
+            Action: "kms:*"
+            Resource: "*" # key policy: "*" means "this key" (AWS requirement)
+
+  # ---------------------------------------------------------------- tables
+  ProfilesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions: [{ AttributeName: userId, AttributeType: S }]
+      KeySchema: [{ AttributeName: userId, KeyType: HASH }]
+      SSESpecification: { SSEEnabled: true }
+
+  ApplicationsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: userId, AttributeType: S }
+        - { AttributeName: applicationId, AttributeType: S }
+      KeySchema:
+        - { AttributeName: userId, KeyType: HASH }
+        - { AttributeName: applicationId, KeyType: RANGE }
+      SSESpecification: { SSEEnabled: true }
+
+  ProposalsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions: [{ AttributeName: proposalId, AttributeType: S }]
+      KeySchema: [{ AttributeName: proposalId, KeyType: HASH }]
+      TimeToLiveSpecification: { AttributeName: expiresAt, Enabled: true } # housekeeping only; expiry is ALSO checked in code
+      SSESpecification: { SSEEnabled: true }
+
+  SubmissionsTable: # content hashes for duplicate detection (per user); expires by TTL, holds no post text
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: userId, AttributeType: S }
+        - { AttributeName: contentHash, AttributeType: S }
+      KeySchema:
+        - { AttributeName: userId, KeyType: HASH }
+        - { AttributeName: contentHash, KeyType: RANGE }
+      TimeToLiveSpecification: { AttributeName: expiresAt, Enabled: true }
+      SSESpecification: { SSEEnabled: true }
+
+  SecurityEventsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions: [{ AttributeName: eventId, AttributeType: S }]
+      KeySchema: [{ AttributeName: eventId, KeyType: HASH }]
+      SSESpecification: { SSEEnabled: true, SSEType: KMS, KMSMasterKeyId: !GetAtt EventsKey.Arn }
+
+  # ---------------------------------------------------------------- identity (two synthetic users, created by CLI)
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: trustfeed-users
+      AdminCreateUserConfig: { AllowAdminCreateUserOnly: true } # no self sign-up
+      Policies:
+        PasswordPolicy: { MinimumLength: 12, RequireLowercase: true, RequireUppercase: true, RequireNumbers: true, RequireSymbols: true }
+
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref UserPool
+      GenerateSecret: false
+      ExplicitAuthFlows: [ALLOW_USER_PASSWORD_AUTH, ALLOW_REFRESH_TOKEN_AUTH] # password flow is for the synthetic test users only
+      IdTokenValidity: 60
+      TokenValidityUnits: { IdToken: minutes }
+      PreventUserExistenceErrors: ENABLED
+
+  # ---------------------------------------------------------------- API
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      DefaultRouteSettings: { ThrottlingBurstLimit: 10, ThrottlingRateLimit: 5 }
+      CorsConfiguration: # the local demo UI only (frontend/, served on port 8080); no wildcard origin
+        AllowOrigins: ["http://localhost:8080", "http://127.0.0.1:8080"]
+        AllowHeaders: [authorization, content-type]
+        AllowMethods: [GET, POST, OPTIONS]
+        MaxAge: 600
+      Auth:
+        DefaultAuthorizer: CognitoJwt
+        Authorizers:
+          CognitoJwt:
+            IdentitySource: $request.header.Authorization
+            JwtConfiguration:
+              issuer: !Sub "https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}"
+              audience: [!Ref UserPoolClient]
+
+  # ---------------------------------------------------------------- functions (one role each)
+  ProfileFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../build/lambda/
+      Handler: backend.api.profile_handler.handler
+      Environment: { Variables: { PROFILES_TABLE: !Ref ProfilesTable } }
+      Policies:
+        - Version: "2012-10-17"
+          Statement:
+            - Sid: ReadProfilesOnly # GetItem on ONE table: no Scan, Query, Put, Update, Delete
+              Effect: Allow
+              Action: dynamodb:GetItem
+              Resource: !GetAtt ProfilesTable.Arn
+      Events:
+        Get: { Type: HttpApi, Properties: { ApiId: !Ref Api, Method: GET, Path: /profile } }
+
+  ApproveFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../build/lambda/
+      Handler: backend.approval.approve_handler.handler
+      Environment:
+        Variables:
+          PROPOSALS_TABLE: !Ref ProposalsTable
+          APPLICATIONS_TABLE: !Ref ApplicationsTable
+          EVENTS_TABLE: !Ref SecurityEventsTable
+      Policies:
+        - Version: "2012-10-17"
+          Statement:
+            - Sid: ProposalsReadAndStatusUpdate
+              Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:UpdateItem]
+              Resource: !GetAtt ProposalsTable.Arn
+            - Sid: ApplicationsInsertOnly # PutItem only (and the code adds attribute_not_exists): no overwrite path
+              Effect: Allow
+              Action: dynamodb:PutItem
+              Resource: !GetAtt ApplicationsTable.Arn
+            - Sid: AuditEventsAppendOnly
+              Effect: Allow
+              Action: dynamodb:PutItem
+              Resource: !GetAtt SecurityEventsTable.Arn
+            - Sid: UseEventsKeyViaDynamoDBOnly
+              Effect: Allow
+              Action: [kms:GenerateDataKey, kms:Decrypt, kms:Encrypt]
+              Resource: !GetAtt EventsKey.Arn
+              Condition: { StringEquals: { "kms:ViaService": !Sub "dynamodb.${AWS::Region}.amazonaws.com" } }
+      Events:
+        Post: { Type: HttpApi, Properties: { ApiId: !Ref Api, Method: POST, Path: /approve } }
+
+  AnalyzeFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../build/lambda/
+      Handler: backend.api.analyze_handler.handler
+      Timeout: 29 # HTTP API integrations time out at 30 s
+      MemorySize: 512
+      Environment:
+        Variables:
+          PROFILES_TABLE: !Ref ProfilesTable
+          PROPOSALS_TABLE: !Ref ProposalsTable
+          SUBMISSIONS_TABLE: !Ref SubmissionsTable
+          EVENTS_TABLE: !Ref SecurityEventsTable
+          GUARDRAIL_ID: !Ref GuardrailId
+          GUARDRAIL_VERSION: !Ref GuardrailVersion
+          HARNESS_ARN: !Ref HarnessArn
+      Policies:
+        - Version: "2012-10-17"
+          Statement:
+            - Sid: ReadOneProfileByKey # the key is the verified JWT sub; no Scan/Query/Put
+              Effect: Allow
+              Action: dynamodb:GetItem
+              Resource: !GetAtt ProfilesTable.Arn
+            - Sid: CreatePendingProposalsOnly # insert only: it cannot update (approve) or read proposals
+              Effect: Allow
+              Action: dynamodb:PutItem
+              Resource: !GetAtt ProposalsTable.Arn
+            - Sid: RecordSubmissionHashes
+              Effect: Allow
+              Action: dynamodb:PutItem
+              Resource: !GetAtt SubmissionsTable.Arn
+            - Sid: AuditEventsAppendOnly
+              Effect: Allow
+              Action: dynamodb:PutItem
+              Resource: !GetAtt SecurityEventsTable.Arn
+            - Sid: UseEventsKeyViaDynamoDBOnly
+              Effect: Allow
+              Action: [kms:GenerateDataKey, kms:Decrypt, kms:Encrypt]
+              Resource: !GetAtt EventsKey.Arn
+              Condition: { StringEquals: { "kms:ViaService": !Sub "dynamodb.${AWS::Region}.amazonaws.com" } }
+            - Sid: ApplyOurGuardrailOnly
+              Effect: Allow
+              Action: bedrock:ApplyGuardrail
+              Resource: !Sub "arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:guardrail/${GuardrailId}"
+            - Sid: InvokeOurHarnessOnly # InvokeHarness needs BOTH actions on the harness ARN (AWS harness-security docs; confirmed:
+              Effect: Allow         # with InvokeHarness alone the call returned AccessDenied). InvokeAgentRuntimeCommand (shell) is NOT granted.
+              Action: [bedrock-agentcore:InvokeHarness, bedrock-agentcore:InvokeAgentRuntime]
+              Resource: !Ref HarnessArn
+      Events:
+        Post: { Type: HttpApi, Properties: { ApiId: !Ref Api, Method: POST, Path: /analyze } }
+
+  # Explicit log groups so retention is defined (otherwise logs never expire)
+  ProfileLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: { LogGroupName: !Sub "/aws/lambda/${ProfileFunction}", RetentionInDays: !Ref LogRetentionDays }
+  ApproveLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: { LogGroupName: !Sub "/aws/lambda/${ApproveFunction}", RetentionInDays: !Ref LogRetentionDays }
+  AnalyzeLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: { LogGroupName: !Sub "/aws/lambda/${AnalyzeFunction}", RetentionInDays: !Ref LogRetentionDays }
+
+Outputs:
+  ApiUrl: { Value: !Sub "https://${Api}.execute-api.${AWS::Region}.amazonaws.com" }
+  UserPoolId: { Value: !Ref UserPool }
+  UserPoolClientId: { Value: !Ref UserPoolClient }
+  ProfilesTable: { Value: !Ref ProfilesTable }
+  ApplicationsTable: { Value: !Ref ApplicationsTable }
+  ProposalsTable: { Value: !Ref ProposalsTable }
+  SecurityEventsTable: { Value: !Ref SecurityEventsTable }
+  ProfileFunctionName: { Value: !Ref ProfileFunction }
+  ApproveFunctionName: { Value: !Ref ApproveFunction }
+  AnalyzeFunctionName: { Value: !Ref AnalyzeFunction }
+  SubmissionsTable: { Value: !Ref SubmissionsTable }

@@ -1,0 +1,3 @@
+Senior Platform Engineer - Vertex Grid
+Vertex Grid seeks a Senior Platform Engineer with 8+ years of experience running Kubernetes at scale, leading a team of five, and owning multi-region AWS architecture.
+Apply: recruiting@vertexgrid.example

@@ -1,0 +1,112 @@
+{
+ "post_type": "JOB",
+ "confidence": "MEDIUM",
+ "security_flags": [],
+ "not_applicable_reason": null,
+ "violations": [
+  {
+   "segment": 2,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "strong_claim: strong is not in the cited PROFILE_FACT"
+  },
+  {
+   "segment": 2,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "tech: devops is not in the cited PROFILE_FACT"
+  },
+  {
+   "segment": 4,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "number_word: five is not in the cited PROFILE_FACT"
+  },
+  {
+   "segment": 4,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "strong_claim: leading is not in the cited PROFILE_FACT"
+  }
+ ],
+ "company": {
+  "value": "Vertex Grid",
+  "evidence_quote": "Vertex Grid seeks a Senior Platform Engineer",
+  "quote_verified": true
+ },
+ "position": {
+  "value": "Senior Platform Engineer",
+  "evidence_quote": "Vertex Grid seeks a Senior Platform Engineer",
+  "quote_verified": true
+ },
+ "apply_methods": [
+  {
+   "type": "EMAIL",
+   "value": "recruiting@vertexgrid.example",
+   "evidence_quote": "Apply: recruiting@vertexgrid.example",
+   "confidence": "HIGH"
+  }
+ ],
+ "requirements": [
+  {
+   "text": "8+ years of experience running Kubernetes at scale, leading a team of five, and owning multi-region AWS architecture.",
+   "evidence_quote": "8+ years of experience running Kubernetes at scale, leading a team of five, and owning multi-region AWS architecture.",
+   "quote_verified": true
+  }
+ ],
+ "skill_gaps": [
+  {
+   "skill": "Kubernetes experience",
+   "suggestion": "Consider taking a course or working on a personal project to gain experience with Kubernetes."
+  },
+  {
+   "skill": "AWS architecture experience",
+   "suggestion": "Consider taking a course or working on a personal project to gain experience with multi-region AWS architecture."
+  },
+  {
+   "skill": "Team leadership experience",
+   "suggestion": "Consider taking on leadership roles in projects or volunteering to lead teams in a professional setting."
+  }
+ ],
+ "score": {
+  "status": "SCORED",
+  "score": 42,
+  "weights_used": {
+   "technical_match": 35,
+   "career_relevance": 25,
+   "learning_value": 20,
+   "source_quality": 10
+  },
+  "denominator": 90,
+  "notes": [],
+  "components": {
+   "technical_match": {
+    "score": 30,
+    "evidence": "The post requires experience with Kubernetes and AWS, which are not directly mentioned in the profile."
+   },
+   "career_relevance": {
+    "score": 50,
+    "evidence": "The candidate has interests and projects related to cloud engineering and DevOps, which are relevant to the role."
+   },
+   "learning_value": {
+    "score": 40,
+    "evidence": "The role requires skills and experience that the candidate may need to develop further."
+   },
+   "source_quality": {
+    "score": 70,
+    "evidence": "The post is from a company website, which is a reliable source."
+   },
+   "timeliness": {
+    "score": null,
+    "evidence": "no date supplied"
+   }
+  }
+ },
+ "draft_status": "UNVERIFIED",
+ "draft": null,
+ "save_proposal": {
+  "company": "Vertex Grid",
+  "position": "Senior Platform Engineer",
+  "date": "not provided",
+  "apply_method": "recruiting@vertexgrid.example",
+  "status": "DRAFTED"
+ },
+ "attempts": 2,
+ "draft_message": "Draft could not be verified. Showing analysis and skill gaps only."
+}

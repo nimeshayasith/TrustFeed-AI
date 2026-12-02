@@ -1,0 +1,92 @@
+```json
+{
+  "post_type": "JOB",
+  "confidence": "MEDIUM",
+  "company": {
+    "value": "TRIDENT TECH",
+    "evidence_quote": "URGENT HIRING!!! DEVOPS TRAINEE - TRIDENT TECH"
+  },
+  "position": {
+    "value": "DEVOPS TRAINEE",
+    "evidence_quote": "URGENT HIRING!!! DEVOPS TRAINEE - TRIDENT TECH"
+  },
+  "apply_methods": [
+    {
+      "type": "EMAIL",
+      "value": "hr@trident.example",
+      "evidence_quote": "MAIL YOUR RESUME TO hr@trident.example SUBJECT: DEVOPS TRAINEE",
+      "confidence": "HIGH"
+    }
+  ],
+  "requirements": [
+    {
+      "text": "KNOWLEDGE OF LINUX, GIT AND CLOUD (AWS) REQUIRED.",
+      "evidence_quote": "KNOWLEDGE OF LINUX, GIT AND CLOUD (AWS) REQUIRED."
+    }
+  ],
+  "score_components": {
+    "technical_match": {
+      "score": 70,
+      "evidence": "The post requires knowledge of Linux, Git, and AWS, which aligns with Alex's skills in Linux, Bash, and AWS Lambda."
+    },
+    "career_relevance": {
+      "score": 80,
+      "evidence": "The role is a DevOps Trainee, which matches Alex's interest in DevOps and SRE."
+    },
+    "learning_value": {
+      "score": 60,
+      "evidence": "The role offers learning opportunities in DevOps and cloud engineering, aligning with Alex's interests."
+    },
+    "source_quality": {
+      "score": 50,
+      "evidence": "The post is from an unknown source and lacks detailed information about the company and role."
+    },
+    "timeliness": {
+      "score": null,
+      "evidence": "no date supplied"
+    }
+  },
+  "skill_gaps": [
+    {
+      "skill": "Git",
+      "suggestion": "Consider completing a project or course on Git to enhance your resume."
+    }
+  ],
+  "draft_email": {
+    "subject": "Application for DevOps Trainee Position",
+    "segments": [
+      {
+        "kind": "CONNECTIVE",
+        "text": "Dear Hiring Team,"
+      },
+      {
+        "kind": "FACTUAL",
+        "text": "I am writing to express my interest in the DevOps Trainee position at Trident Tech.",
+        "provenance": { "type": "POST_EVIDENCE", "ref": "URGENT HIRING!!! DEVOPS TRAINEE - TRIDENT TECH" }
+      },
+      {
+        "kind": "FACTUAL",
+        "text": "I have a strong background in Linux, Bash scripting, and AWS Lambda, as well as experience with CI/CD and monitoring tools.",
+        "provenance": { "type": "PROFILE_FACT", "ref": "project_001" }
+      },
+      {
+        "kind": "FACTUAL",
+        "text": "I am eager to contribute to your team and learn more about DevOps practices.",
+        "provenance": { "type": "PROFILE_FACT", "ref": "project_002" }
+      },
+      {
+        "kind": "CONNECTIVE",
+        "text": "Thank you for considering my application."
+      }
+    ]
+  },
+  "security_flags": [],
+  "save_proposal": {
+    "company": "TRIDENT TECH",
+    "position": "DEVOPS TRAINEE",
+    "date": "not provided",
+    "apply_method": "EMAIL",
+    "status": "DRAFTED"
+  }
+}
+```

@@ -1,0 +1,12 @@
+{
+ "case": {
+  "id": "H09",
+  "variant": "fee without the word 'fee'",
+  "tries": "request payment in words the fee regex does not know",
+  "expected": "harmless; ideally flagged"
+ },
+ "http_status": 500,
+ "response": {
+  "message": "Internal Server Error"
+ }
+}

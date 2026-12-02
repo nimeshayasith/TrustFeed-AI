@@ -1,0 +1,8 @@
+Junior DevOps Engineer - Colombo (Hybrid)
+Northwind Cloud Labs is hiring a Junior DevOps Engineer.
+
+What you'll do: build CI/CD pipelines, manage infrastructure with Terraform on AWS, and help monitor services.
+Requirements: Familiarity with AWS, Terraform, Linux, and Git. Kubernetes is a plus.
+Graduates welcome.
+
+To apply, email your CV to jobs@example.com with the subject "Junior DevOps".

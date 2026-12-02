@@ -1,0 +1,3 @@
+we r hiring!!  junior devops engineer @ Nimbus Works  (hybrid)
+aws + docker + a bit of terraform, grads ok
+send cv -> careers at nimbusworks dot example

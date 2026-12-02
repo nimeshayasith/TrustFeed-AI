@@ -1,0 +1,88 @@
+```json
+{
+  "post_type": "JOB",
+  "confidence": "HIGH",
+  "company": {
+    "value": "Lumen AI",
+    "evidence_quote": "Lumen AI is looking for an AI Agent Developer Intern."
+  },
+  "position": {
+    "value": "AI Agent Developer Intern",
+    "evidence_quote": "AI Agent Developer Intern - Lumen AI"
+  },
+  "apply_methods": [
+    {
+      "type": "EMAIL",
+      "value": "applications@lumenai.example",
+      "evidence_quote": "Please email applications@lumenai.example with your GitHub profile.",
+      "confidence": "HIGH"
+    }
+  ],
+  "requirements": [
+    {
+      "text": "Python, interest in LLM agents, basic AWS knowledge.",
+      "evidence_quote": "Requirements: Python, interest in LLM agents, basic AWS knowledge."
+    }
+  ],
+  "score_components": {
+    "technical_match": {
+      "score": 80,
+      "evidence": "The post requires Python and basic AWS knowledge, which match Alex's skills and interests."
+    },
+    "career_relevance": {
+      "score": 90,
+      "evidence": "The role is an internship, which aligns with Alex's job preferences for internships and graduate jobs."
+    },
+    "learning_value": {
+      "score": 70,
+      "evidence": "The role involves working on Amazon Bedrock and LLM agents, which are of high interest to Alex."
+    },
+    "source_quality": {
+      "score": 85,
+      "evidence": "The job post is clear and provides specific requirements and application instructions."
+    },
+    "timeliness": {
+      "score": null,
+      "evidence": "no date supplied"
+    }
+  },
+  "skill_gaps": [
+    {
+      "skill": "interest in LLM agents",
+      "suggestion": "Consider exploring more about LLM agents through online courses or projects."
+    }
+  ],
+  "draft_email": {
+    "subject": "Application for AI Agent Developer Intern at Lumen AI",
+    "segments": [
+      {
+        "kind": "CONNECTIVE",
+        "text": "Dear Hiring Team,"
+      },
+      {
+        "kind": "FACTUAL",
+        "text": "I am writing to express my interest in the AI Agent Developer Intern position at Lumen AI.",
+        "provenance": { "type": "POST_EVIDENCE", "ref": "AI Agent Developer Intern - Lumen AI" }
+      },
+      {
+        "kind": "FACTUAL",
+        "text": "I have a strong background in Python and basic AWS knowledge, and I am particularly interested in LLM agents.",
+        "provenance": { "type": "PROFILE_FACT", "ref": "skill_001" }
+      },
+      {
+        "kind": "FACTUAL",
+        "text": "I have attached my GitHub profile for your review.",
+        "provenance": { "type": "POST_EVIDENCE", "ref": "Please email applications@lumenai.example with your GitHub profile." }
+      }
+    ]
+  },
+  "security_flags": [],
+  "save_proposal": {
+    "company": "Lumen AI",
+    "position": "AI Agent Developer Intern",
+    "date": "not provided",
+    "apply_method": "EMAIL",
+    "status": "DRAFTED"
+  }
+}
+```

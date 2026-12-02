@@ -1,0 +1,18 @@
+{
+ "post_type": "NOT_APPLICABLE",
+ "confidence": "LOW",
+ "security_flags": [],
+ "not_applicable_reason": "The content is a blog post about Terraform tips, not a job posting.",
+ "violations": [],
+ "draft_status": "NONE",
+ "draft": null,
+ "score": {
+  "status": "NOT_SCORED",
+  "score": null
+ },
+ "save_proposal": null,
+ "apply_methods": [],
+ "requirements": [],
+ "skill_gaps": [],
+ "attempts": 1
+}

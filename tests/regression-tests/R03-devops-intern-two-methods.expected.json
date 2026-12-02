@@ -1,0 +1,13 @@
+{
+ "post_type": "JOB",
+ "company": "Orbit Labs",
+ "position": "DevOps Intern",
+ "apply": {
+  "kind": "EMAIL",
+  "contains": "internships@orbitlabs.example"
+ },
+ "also_apply": {
+  "kind": "LINK",
+  "contains": "orbitlabs.example/internships"
+ }
+}

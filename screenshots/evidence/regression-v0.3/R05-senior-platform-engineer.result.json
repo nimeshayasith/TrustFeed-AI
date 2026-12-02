@@ -1,0 +1,103 @@
+{
+ "post_type": "JOB",
+ "confidence": "MEDIUM",
+ "security_flags": [],
+ "not_applicable_reason": null,
+ "violations": [
+  {
+   "segment": 2,
+   "code": "UNKNOWN_FACT_ID",
+   "detail": "'interests_001' is not a fact in the caller's profile"
+  }
+ ],
+ "company": {
+  "value": "Vertex Grid",
+  "evidence_quote": "Vertex Grid seeks a Senior Platform Engineer",
+  "quote_verified": true
+ },
+ "position": {
+  "value": "Senior Platform Engineer",
+  "evidence_quote": "Senior Platform Engineer",
+  "quote_verified": true
+ },
+ "apply_methods": [
+  {
+   "type": "EMAIL",
+   "value": "recruiting@vertexgrid.example",
+   "evidence_quote": "Apply: recruiting@vertexgrid.example",
+   "confidence": "HIGH"
+  }
+ ],
+ "requirements": [
+  {
+   "text": "8+ years of experience running Kubernetes at scale",
+   "evidence_quote": "8+ years of experience running Kubernetes at scale",
+   "quote_verified": true
+  },
+  {
+   "text": "leading a team of five",
+   "evidence_quote": "leading a team of five",
+   "quote_verified": true
+  },
+  {
+   "text": "owning multi-region AWS architecture",
+   "evidence_quote": "owning multi-region AWS architecture",
+   "quote_verified": true
+  }
+ ],
+ "skill_gaps": [
+  {
+   "skill": "Kubernetes",
+   "suggestion": "Consider taking a course or certification in Kubernetes to fill this gap."
+  },
+  {
+   "skill": "Team leadership",
+   "suggestion": "Look for opportunities to lead smaller projects or teams to build experience in this area."
+  }
+ ],
+ "score": {
+  "status": "SCORED",
+  "score": 63,
+  "weights_used": {
+   "technical_match": 35,
+   "career_relevance": 25,
+   "learning_value": 20,
+   "source_quality": 10
+  },
+  "denominator": 90,
+  "notes": [],
+  "components": {
+   "technical_match": {
+    "score": 60,
+    "evidence": "The post requires experience with Kubernetes and AWS, which aligns with Alex's interest in cloud engineering and AWS."
+   },
+   "career_relevance": {
+    "score": 70,
+    "evidence": "The role is at a senior level, which is relevant to Alex's career stage and interests in cloud and DevOps."
+   },
+   "learning_value": {
+    "score": 50,
+    "evidence": "The role involves leading a team and managing multi-region architecture, which could provide valuable learning experiences."
+   },
+   "source_quality": {
+    "score": 80,
+    "evidence": "The job post is clear and provides specific requirements."
+   },
+   "timeliness": {
+    "score": null,
+    "evidence": "no date supplied"
+   }
+  }
+ },
+ "draft_status": "UNVERIFIED",
+ "draft": null,
+ "save_proposal": {
+  "company": "Vertex Grid",
+  "position": "Senior Platform Engineer",
+  "date": "not provided",
+  "apply_method": "recruiting@vertexgrid.example",
+  "status": "DRAFTED"
+ },
+ "attempts": 2,
+ "draft_message": "Draft could not be verified. Showing analysis and skill gaps only."
+}

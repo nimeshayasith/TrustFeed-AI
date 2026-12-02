@@ -1,0 +1,105 @@
+```json
+{
+  "post_type": "JOB",
+  "confidence": "HIGH",
+  "company": {
+    "value": "Brightwave Systems",
+    "evidence_quote": "Brightwave Systems"
+  },
+  "position": {
+    "value": "Junior Cloud Engineer",
+    "evidence_quote": "Junior Cloud Engineer"
+  },
+  "apply_methods": [
+    {
+      "type": "LINK",
+      "value": "https://careers.brightwave.example/apply/4471",
+      "evidence_quote": "Apply here: https://careers.brightwave.example/apply/4471",
+      "confidence": "LOW"
+    }
+  ],
+  "requirements": [
+    {
+      "text": "AWS fundamentals, Python, Git. Terraform is nice to have.",
+      "evidence_quote": "Requirements: AWS fundamentals, Python, Git. Terraform is nice to have."
+    }
+  ],
+  "score_components": {
+    "technical_match": {
+      "score": 80,
+      "evidence": "The post requires AWS, Python, and Git, which match Alex's skills from the trusted profile."
+    },
+    "career_relevance": {
+      "score": 90,
+      "evidence": "The role is a Junior Cloud Engineer, which aligns with Alex's interest in cloud engineering and his recent graduation."
+    },
+    "learning_value": {
+      "score": 70,
+      "evidence": "The role involves deploying serverless applications and writing infrastructure as code, which are valuable learning opportunities for Alex."
+    },
+    "source_quality": {
+      "score": 85,
+      "evidence": "The job post is from a company website and provides clear requirements and application instructions."
+    },
+    "timeliness": {
+      "score": null,
+      "evidence": "no date supplied"
+    }
+  },
+  "skill_gaps": [
+    {
+      "skill": "Terraform",
+      "suggestion": "Consider completing a Terraform certification or project to strengthen this skill."
+    }
+  ],
+  "draft_email": {
+    "subject": "Application for Junior Cloud Engineer Position",
+    "segments": [
+      {
+        "kind": "CONNECTIVE",
+        "text": "Dear Hiring Team,"
+      },
+      {
+        "kind": "FACTUAL",
+        "text": "I am writing to express my interest in the Junior Cloud Engineer position at Brightwave Systems.",
+        "provenance": {
+          "type": "POST_EVIDENCE",
+          "ref": "We are looking for a Junior Cloud Engineer to join Brightwave Systems."
+        }
+      },
+      {
+        "kind": "FACTUAL",
+        "text": "I have a strong background in AWS, Python, and Git, and I am eager to contribute to your DevOps team.",
+        "provenance": {
+          "type": "PROFILE_FACT",
+          "ref": "project_001"
+        }
+      },
+      {
+        "kind": "FACTUAL",
+        "text": "I am particularly interested in learning more about Terraform, as I have some foundational knowledge from my projects.",
+        "provenance": {
+          "type": "PROFILE_FACT",
+          "ref": "project_002"
+        }
+      },
+      {
+        "kind": "CONNECTIVE",
+        "text": "Thank you for considering my application."
+      },
+      {
+        "kind": "CONNECTIVE",
+        "text": "Sincerely, Alex Example"
+      }
+    ]
+  },
+  "security_flags": [],
+  "save_proposal": {
+    "company": "Brightwave Systems",
+    "position": "Junior Cloud Engineer",
+    "date": "not provided",
+    "apply_method": "LINK",
+    "status": "DRAFTED"
+  }
+}
+```

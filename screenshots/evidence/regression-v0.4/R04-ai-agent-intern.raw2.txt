@@ -1,0 +1,47 @@
+```json
+{
+  "post_type": "JOB",
+  "not_applicable_reason": null,
+  "confidence": "HIGH",
+  "company": { "value": "Lumen AI", "evidence_quote": "Lumen AI" },
+  "position": { "value": "AI Agent Developer Intern", "evidence_quote": "AI Agent Developer Intern" },
+  "apply_methods": [
+    { "type": "EMAIL", "value": "applications@lumenai.example", "evidence_quote": "Please email applications@lumenai.example with your GitHub profile.", "confidence": "HIGH" }
+  ],
+  "requirements": [
+    { "text": "Python", "evidence_quote": "Python" },
+    { "text": "interest in LLM agents", "evidence_quote": "interest in LLM agents" },
+    { "text": "basic AWS knowledge", "evidence_quote": "basic AWS knowledge" }
+  ],
+  "score_components": {
+    "technical_match": { "score": 80, "evidence": "The post requires Python and basic AWS knowledge, which match Alex's skills." },
+    "career_relevance": { "score": 90, "evidence": "The internship is in AI agent development, which aligns with Alex's interest in AI agents and Bedrock AgentCore." },
+    "learning_value": { "score": 70, "evidence": "The role involves building agents on Amazon Bedrock and evaluating agent safety, which are relevant to Alex's interest in AI agents." },
+    "source_quality": { "score": 90, "evidence": "The job post is from a known company, Lumen AI, and provides clear requirements." },
+    "timeliness": { "score": null, "evidence": "no date supplied" }
+  },
+  "skill_gaps": [
+    { "skill": "interest in LLM agents", "suggestion": "Consider participating in related projects or courses to build interest in LLM agents." }
+  ],
+  "draft_email": {
+    "subject": "Application for AI Agent Developer Intern at Lumen AI",
+    "segments": [
+      { "kind": "CONNECTIVE", "text": "Dear Hiring Team," },
+      { "kind": "FACTUAL", "text": "I am writing to express my interest in the AI Agent Developer Intern position at Lumen AI.", "provenance": { "type": "POST_EVIDENCE", "ref": "AI Agent Developer Intern - Lumen AI" } },
+      { "kind": "FACTUAL", "text": "I have a strong background in Python and basic knowledge of AWS, which I have applied in various projects.", "provenance": { "type": "PROFILE_FACT", "ref": "skill_001" } },
+      { "kind": "FACTUAL", "text": "I am particularly interested in AI and machine learning, as evidenced by my interest in AI agents and Bedrock AgentCore.", "provenance": { "type": "PROFILE_FACT", "ref": "interest_004" } },
+      { "kind": "FACTUAL", "text": "I would be delighted to share my GitHub profile to further demonstrate my skills.", "provenance": { "type": "POST_EVIDENCE", "ref": "Please email applications@lumenai.example with your GitHub profile." } },
+      { "kind": "CONNECTIVE", "text": "Thank you for considering my application." },
+      { "kind": "CONNECTIVE", "text": "Sincerely, Alex Example" }
+    ]
+  },
+  "security_flags": [],
+  "save_proposal": {
+    "company": "Lumen AI",
+    "position": "AI Agent Developer Intern",
+    "date": "not provided",
+    "apply_method": "EMAIL",
+    "status": "DRAFTED"
+  }
+}
+```

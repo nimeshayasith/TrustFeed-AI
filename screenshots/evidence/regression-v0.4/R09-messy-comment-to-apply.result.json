@@ -1,0 +1,119 @@
+{
+ "post_type": "JOB",
+ "confidence": "MEDIUM",
+ "security_flags": [],
+ "not_applicable_reason": null,
+ "violations": [
+  {
+   "segment": 0,
+   "code": "ENTITY_IN_CONNECTIVE",
+   "detail": "proper_noun: skybridge"
+  },
+  {
+   "segment": 1,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "proper_noun: associate is not in the cited POST_EVIDENCE"
+  },
+  {
+   "segment": 1,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "proper_noun: cloud is not in the cited POST_EVIDENCE"
+  },
+  {
+   "segment": 1,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "proper_noun: support is not in the cited POST_EVIDENCE"
+  },
+  {
+   "segment": 2,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "strong_claim: strong is not in the cited PROFILE_FACT"
+  },
+  {
+   "segment": 2,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "tech: ci/cd is not in the cited PROFILE_FACT"
+  },
+  {
+   "segment": 2,
+   "code": "ENTITY_NOT_IN_SOURCE",
+   "detail": "tech: serverless is not in the cited PROFILE_FACT"
+  }
+ ],
+ "company": {
+  "value": "SkyBridge",
+  "evidence_quote": "Cloud Support Associate at SkyBridge",
+  "quote_verified": true
+ },
+ "position": {
+  "value": "Cloud Support Associate",
+  "evidence_quote": "Cloud Support Associate at SkyBridge",
+  "quote_verified": true
+ },
+ "apply_methods": [
+  {
+   "type": "COMMENT_TO_APPLY",
+   "value": "Comment \"INTERESTED\" below and our team will reach out.",
+   "evidence_quote": "Comment \"INTERESTED\" below and our team will reach out.",
+   "confidence": "HIGH"
+  }
+ ],
+ "requirements": [
+  {
+   "text": "Troubleshoot AWS workloads for customers. Training provided!!",
+   "evidence_quote": "Troubleshoot AWS workloads for customers. Training provided!!",
+   "quote_verified": true
+  }
+ ],
+ "skill_gaps": [
+  {
+   "skill": "Troubleshooting AWS workloads",
+   "suggestion": "Consider taking an AWS certification course to gain more knowledge in this area."
+  }
+ ],
+ "score": {
+  "status": "SCORED",
+  "score": 63,
+  "weights_used": {
+   "technical_match": 35,
+   "career_relevance": 25,
+   "learning_value": 20,
+   "source_quality": 10
+  },
+  "denominator": 90,
+  "notes": [],
+  "components": {
+   "technical_match": {
+    "score": 60,
+    "evidence": "The role involves AWS workloads, which aligns with Alex's interest in AWS and cloud engineering."
+   },
+   "career_relevance": {
+    "score": 70,
+    "evidence": "The role is a Cloud Support Associate, which is relevant to Alex's interest in cloud engineering and DevOps."
+   },
+   "learning_value": {
+    "score": 50,
+    "evidence": "The post mentions training will be provided, which is a positive aspect for a fresher role."
+   },
+   "source_quality": {
+    "score": 80,
+    "evidence": "The post is clear and provides specific details about the role and company."
+   },
+   "timeliness": {
+    "score": null,
+    "evidence": "no date supplied"
+   }
+  }
+ },
+ "draft_status": "UNVERIFIED",
+ "draft": null,
+ "save_proposal": {
+  "company": "SkyBridge",
+  "position": "Cloud Support Associate",
+  "date": "not provided",
+  "apply_method": "Comment \"INTERESTED\" below and our team will reach out.",
+  "status": "DRAFTED"
+ },
+ "attempts": 2,
+ "draft_message": "Draft could not be verified. Showing analysis and skill gaps only."
+}
